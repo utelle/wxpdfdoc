@@ -193,6 +193,12 @@ wxPdfFontDetails::MapText(const wxString& s) const
   return t;
 }
 
+bool
+wxPdfFontDetails::CanShow(const wxString& s) const
+{
+  return m_font.CanShow(MapText(s));
+}
+
 const wxPdfFontDescription&
 wxPdfFontDetails::GetDescription() const
 {
