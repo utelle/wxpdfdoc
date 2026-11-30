@@ -3,9 +3,11 @@ on:
   push:
     branches:
     - main
+    - wxmaxima-features
   pull_request:
     branches:
     - main
+    - wxmaxima-features
 
 jobs:
   build:
