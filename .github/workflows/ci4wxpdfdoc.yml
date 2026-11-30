@@ -24,8 +24,6 @@ jobs:
         sudo apt update
         sudo apt-get install -y libwxgtk3.2-dev
         sudo apt-get install -y libzint-dev libwoff-dev libfontconfig-dev
-        # Fonts used by the automated tests (metric-compatible replacements of the standard fonts)
-        sudo apt-get install -y fonts-liberation
       if: matrix.os == 'ubuntu-latest'
     - name: Install dependencies (macOS)
       run: |
@@ -34,9 +32,6 @@ jobs:
         brew install wxwidgets
         brew install zint
         brew install woff2
-        # Fonts used by the automated tests (metric-compatible replacements of the
-        # standard fonts), so that macOS tests the same replacements as Linux
-        brew install --cask font-liberation
       if: matrix.os == 'macos-latest'
     - name: Checkout
       uses: actions/checkout@v3
