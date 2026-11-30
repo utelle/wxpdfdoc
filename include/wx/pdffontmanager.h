@@ -249,10 +249,19 @@ public:
   * RegisterFont() or RegisterFontDirectory()) or be installed on the system, so
   * that it can be located via the operating system's font services.
   *
-  * \note The fonts Symbol and ZapfDingbats use a font specific encoding. Text
-  * written with them is reinterpreted using the encoding of the replacement font,
-  * so they should only be replaced by fonts with the same built-in encoding.
-  * Therefore no built-in replacements exist for these two fonts.
+  * \note The fonts Symbol and ZapfDingbats use a font specific encoding: text written
+  * with them ("a" for an alpha) is translated to the Unicode characters it denotes
+  * before a replacement font shows it. Their replacement therefore has to be a
+  * Unicode font containing these characters.
+  *
+  * The free replacement fonts can be downloaded if the operating system doesn't
+  * provide them: Liberation (https://github.com/liberationfonts/liberation-fonts),
+  * Croscore (https://fonts.google.com), URW base 35
+  * (https://github.com/ArtifexSoftware/urw-base35-fonts), TeX Gyre
+  * (https://www.gust.org.pl/projects/e-foundry/tex-gyre), GNU FreeFont
+  * (https://www.gnu.org/software/freefont/), OpenSymbol (part of LibreOffice),
+  * Noto Sans Symbols 2 (https://fonts.google.com/noto) and DejaVu
+  * (https://dejavu-fonts.github.io).
   *
   * \param fontFamily the font family (or family alias) to be replaced, i.e. @c Helvetica
   * \param replacementFamily the family of the embeddable replacement font, i.e. <tt>Liberation Sans</tt>.
@@ -278,7 +287,12 @@ public:
   * \li for the Adobe standard fonts Helvetica, Times and Courier a built-in list of
   *     free fonts with compatible metrics (Liberation, Croscore, URW base 35, TeX Gyre,
   *     GNU FreeFont) followed by the common system fonts Arial, Times New Roman and
-  *     Courier New.
+  *     Courier New;
+  * \li for Symbol: Standard Symbols PS, Standard Symbols L, OpenSymbol and Symbol;
+  *     for ZapfDingbats: D050000L, Dingbats, Noto Sans Symbols 2, DejaVu Sans and
+  *     Zapf Dingbats. Since text for these fonts is translated to Unicode for the
+  *     replacement (see SetEmbeddableFontReplacement()), a candidate is only used if
+  *     it contains those Unicode characters.
   *
   * Each candidate family is first searched among the registered fonts. If it is not
   * registered yet, wxPdfDocument tries to locate the font via the operating system

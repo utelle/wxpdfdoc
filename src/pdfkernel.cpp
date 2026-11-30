@@ -243,11 +243,28 @@ wxPdfDocument::SelectFont(const wxPdfFont& requestedFont, int style, double size
     }
     if (wxPdfFontManager::GetFontManager()->InitializeFontData(font))
     {
+      // Text for Symbol and ZapfDingbats is written in their own encoding;
+      // a Unicode replacement font gets it translated (see SetCharacterMap()).
+      // The same font without translation is a different font for the document.
+      wxString charMapName;
+      if (requestedFont.GetType().IsSameAs(wxS("core")) && !font.GetType().IsSameAs(wxS("core")))
+      {
+        wxString requestedFamily = requestedFont.GetFamily().Lower();
+        if (requestedFamily.IsSameAs(wxS("symbol")) || requestedFamily.IsSameAs(wxS("zapfdingbats")))
+        {
+          charMapName = requestedFamily;
+        }
+      }
       wxString fontKey = MakeFontKey(font.GetName(), font.GetEncoding());
+      if (!charMapName.IsEmpty())
+      {
+        fontKey += charMapName;
+      }
       // Test if font is already selected
       if (m_currentFont != NULL)
       {
-        wxString currentFontKey = MakeFontKey(m_currentFont->GetOriginalName(), m_currentFont->GetFont().GetEncoding());
+        wxString currentFontKey = MakeFontKey(m_currentFont->GetOriginalName(), m_currentFont->GetFont().GetEncoding()) +
+                                  m_currentFont->GetCharacterMapName();
         selected = (fontKey.IsSameAs(currentFontKey) && m_fontStyle == (style & wxPDF_FONTSTYLE_BOLDITALIC) && m_fontSizePt == size && !m_inTemplate);
       }
       if (!selected)
@@ -266,6 +283,10 @@ wxPdfDocument::SelectFont(const wxPdfFont& requestedFont, int style, double size
           int i = (int) (*m_fonts).size() + 1;
           currentFont = new wxPdfFontDetails(i, font);
           (*m_fonts)[fontKey] = currentFont;
+          if (!charMapName.IsEmpty())
+          {
+            currentFont->SetCharacterMap(charMapName, requestedFont);
+          }
 
           if (currentFont->HasDiffs())
           {
@@ -325,7 +346,9 @@ wxPdfDocument::ForceCurrentFont()
 {
   if (m_currentFont != NULL)
   {
-    wxPdfFont currentFont = m_currentFont->GetUserFont();
+    // A replacement font with translated text (Symbol, ZapfDingbats) is
+    // selected via the font it replaces, so that the translation is kept.
+    wxPdfFont currentFont = m_currentFont->GetRequestedFont();
     m_currentFont = NULL;
     SelectFont(currentFont, m_fontStyle, m_fontSizePt);
   }

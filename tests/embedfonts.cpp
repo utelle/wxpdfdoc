@@ -28,6 +28,7 @@
 #include "wx/pdfdocument.h"
 #include "wx/pdffont.h"
 #include "wx/pdffontmanager.h"
+#include "wx/pdfutility.h"
 
 #include <cstdio>
 #include <functional>
@@ -136,6 +137,9 @@ HasStandardFont(const wxString& pdf, const wxString& name)
 
 /// Name of the family of the TrueType test font shipped with wxPdfDocument
 wxString gs_testFontFamily;
+
+/// Name of the family of an OpenType test font with Greek letters (GFSDidot, regular only)
+wxString gs_greekFontFamily;
 
 /// Restores global font manager state changed by a test
 class ReplacementGuard
@@ -267,26 +271,103 @@ TestFontWithoutReplacementIsWarnedAboutOnce()
 }
 
 void
-TestStandardFontWithoutReplacementInPdfA1IsWarnedAbout()
+TestSymbolReplacementMustContainTheTranslatedCharacters()
 {
-  CollectingLog* log = new CollectingLog();
-  wxLog* oldLog = wxLog::SetActiveTarget(log);
+  // Text for Symbol is written in its own encoding ("a" is an alpha) and
+  // translated to Unicode for the replacement font, so a font without Greek
+  // letters (like the blackletter test font) is no usable replacement.
+  ReplacementGuard guard(wxS("Symbol"), gs_testFontFamily);
+  wxPdfFontManager* fm = wxPdfFontManager::GetFontManager();
+  wxPdfFont symbol = fm->GetFont(wxS("Symbol"));
+  CHECK(symbol.IsValid());
+  wxPdfFont replacement = fm->GetEmbeddableFont(symbol);
+  CHECK(!replacement.IsValid() || replacement.GetFamily() != gs_testFontFamily);
+}
 
-  wxString pdf = RenderPdf([](wxPdfDocument& doc)
+void
+TestSymbolTextIsTranslatedForTheReplacement()
+{
+  ReplacementGuard guard(wxS("Symbol"), gs_greekFontFamily);
+  const wxString alpha(wxUniChar(0x03B1));
+  double symbolWidth = 0, alphaWidth = 0, latinWidth = 0, widthOnPage2 = 0;
+  wxString currentFamily;
+
+  wxString pdf = RenderPdf([&](wxPdfDocument& doc)
   {
     doc.SetPdfA1Conformance(true);
     doc.AddPage();
-    // Symbol has a font specific encoding, so there is no built-in replacement
-    doc.SetFont(wxS("Symbol"), wxS(""), 12);
-    doc.Cell(0, 10, wxS("abc"));
-    doc.SetFont(wxS("Symbol"), wxS(""), 14);
-    doc.Cell(0, 10, wxS("abc"));
+    CHECK(doc.SetFont(wxS("Symbol"), wxS(""), 12));
+    symbolWidth = doc.GetStringWidth(wxS("a"));
+    currentFamily = doc.GetCurrentFont().GetFamily();
+    doc.Cell(0, 10, wxS("a"));
+    // A new page restores the current font, including the translation
+    doc.AddPage();
+    widthOnPage2 = doc.GetStringWidth(wxS("a"));
+    doc.Cell(0, 10, wxS("a"));
+    // The replacement font selected directly shows its Latin "a"
+    CHECK(doc.SetFont(gs_greekFontFamily, wxS(""), 12));
+    alphaWidth = doc.GetStringWidth(alpha);
+    latinWidth = doc.GetStringWidth(wxS("a"));
+    doc.Cell(0, 10, wxS("a"));
+  });
+
+  CHECK(alphaWidth != latinWidth);  // otherwise the checks below prove nothing
+  CHECK(symbolWidth == alphaWidth);
+  CHECK(widthOnPage2 == alphaWidth);
+  // The application still sees the font it selected
+  CHECK(currentFamily.IsSameAs(wxS("Symbol"), false));
+  CHECK(!HasStandardFont(pdf, wxS("Symbol")));
+  // The translated and the untranslated use are two fonts in the document,
+  // both embedded subsets of the same font program
+  CHECK(CountEmbeddedFonts(pdf) == 2);
+  // (The ToUnicode map, which is always compressed, maps the glyph to U+03B1;
+  // checked manually, since the test doesn't decompress streams.)
+}
+
+void
+TestStyleMissingInReplacementFamily()
+{
+  // GFSDidot has no bold face. Changing only the style while it replaces
+  // Courier resolves "Courier bold" again instead of failing on "GFSDidot bold"
+  // (on macOS the URW fonts showed this as "No font registered for font family
+  // 'Nimbus' with style '2'").
+  ReplacementGuard guard(wxS("Courier"), gs_greekFontFamily);
+  CollectingLog* log = new CollectingLog();
+  wxLog* oldLog = wxLog::SetActiveTarget(log);
+  bool regularSelected = false, boldSelected = false;
+
+  RenderPdf([&](wxPdfDocument& doc)
+  {
+    doc.SetPdfA1Conformance(true);
+    doc.AddPage();
+    regularSelected = doc.SetFont(wxS("Courier"), wxS(""), 12);
+    CHECK(doc.GetCurrentFont().GetFamily() == gs_greekFontFamily);
+    doc.Cell(0, 10, wxS("Regular"));
+    boldSelected = doc.SetFont(wxS(""), wxS("B"));
+    doc.Cell(0, 10, wxS("Bold"));
   });
 
   wxLog::SetActiveTarget(oldLog);
-  CHECK(HasStandardFont(pdf, wxS("Symbol")));
-  CHECK(CountMessages(*log, wxS("'Symbol'")) == 1);
+  CHECK(regularSelected);
+  CHECK(boldSelected);
+  CHECK(CountMessages(*log, wxS("No font registered")) == 0);
   delete log;
+}
+
+void
+TestFontStyleToWeight()
+{
+  CHECK(wxPdfUtility::MapFontStyle2FontWeight(wxPDF_FONTSTYLE_REGULAR) == wxPDF_FONTWEIGHT_REGULAR);
+  CHECK(wxPdfUtility::MapFontStyle2FontWeight(wxPDF_FONTSTYLE_ITALIC) == wxPDF_FONTWEIGHT_REGULAR);
+  CHECK(wxPdfUtility::MapFontStyle2FontWeight(wxPDF_FONTSTYLE_BOLD) == wxPDF_FONTWEIGHT_BOLD);
+  CHECK(wxPdfUtility::MapFontStyle2FontWeight(wxPDF_FONTSTYLE_BOLDITALIC) == wxPDF_FONTWEIGHT_BOLD);
+  CHECK(wxPdfUtility::MapFontStyle2FontWeight(wxPDF_FONTSTYLE_LIGHT) == wxPDF_FONTWEIGHT_LIGHT);
+  CHECK(wxPdfUtility::MapFontStyle2FontWeight(wxPDF_FONTSTYLE_MEDIUM) == wxPDF_FONTWEIGHT_MEDIUM);
+  CHECK(wxPdfUtility::MapFontStyle2FontWeight(wxPDF_FONTSTYLE_HEAVY) == wxPDF_FONTWEIGHT_HEAVY);
+  // Several light weights: the one closest to regular
+  CHECK(wxPdfUtility::MapFontStyle2FontWeight(wxPDF_FONTSTYLE_THIN | wxPDF_FONTSTYLE_LIGHT) == wxPDF_FONTWEIGHT_LIGHT);
+  // Several heavy weights: the one closest to bold
+  CHECK(wxPdfUtility::MapFontStyle2FontWeight(wxPDF_FONTSTYLE_HEAVY | wxPDF_FONTSTYLE_EXTRABOLD) == wxPDF_FONTWEIGHT_EXTRABOLD);
 }
 
 void
@@ -378,6 +459,13 @@ main(int argc, char** argv)
     return 1;
   }
   gs_testFontFamily = testFont.GetFamily();
+  wxPdfFont greekFont = fm->RegisterFont(wxS("GFSDidot.xml"));
+  if (!greekFont.IsValid())
+  {
+    std::fprintf(stderr, "Test font GFSDidot.xml not found in '%s'.\n", (const char*) fontDir.mb_str());
+    return 1;
+  }
+  gs_greekFontFamily = greekFont.GetFamily();
 
   struct
   {
@@ -391,7 +479,10 @@ main(int argc, char** argv)
     { "ExplicitReplacementOfStandardFont",     TestExplicitReplacementOfStandardFont },
     { "FontWithDisabledEmbeddingGetsEmbedded", TestFontWithDisabledEmbeddingGetsEmbedded },
     { "FontWithoutReplacementIsWarnedAboutOnce", TestFontWithoutReplacementIsWarnedAboutOnce },
-    { "StandardFontWithoutReplacementInPdfA1IsWarnedAbout", TestStandardFontWithoutReplacementInPdfA1IsWarnedAbout },
+    { "SymbolReplacementMustContainTheTranslatedCharacters", TestSymbolReplacementMustContainTheTranslatedCharacters },
+    { "SymbolTextIsTranslatedForTheReplacement", TestSymbolTextIsTranslatedForTheReplacement },
+    { "StyleMissingInReplacementFamily",       TestStyleMissingInReplacementFamily },
+    { "FontStyleToWeight",                     TestFontStyleToWeight },
     { "PdfA1ImpliesEmbeddingAllFonts",         TestPdfA1ImpliesEmbeddingAllFonts },
   };
   for (size_t j = 0; j < sizeof(tests) / sizeof(tests[0]); ++j)
