@@ -276,14 +276,8 @@ public:
   * before a replacement font shows it. Their replacement therefore has to be a
   * Unicode font containing these characters.
   *
-  * The free replacement fonts can be downloaded if the operating system doesn't
-  * provide them: Liberation (https://github.com/liberationfonts/liberation-fonts),
-  * Croscore (https://fonts.google.com), URW base 35
-  * (https://github.com/ArtifexSoftware/urw-base35-fonts), TeX Gyre
-  * (https://www.gust.org.pl/projects/e-foundry/tex-gyre), GNU FreeFont
-  * (https://www.gnu.org/software/freefont/), OpenSymbol (part of LibreOffice),
-  * Noto Sans Symbols 2 (https://fonts.google.com/noto) and DejaVu
-  * (https://dejavu-fonts.github.io).
+  * The free replacement fonts, which of them have the same metrics as the standard
+  * fonts, and where to get them are described in \ref fontreplacement.
   *
   * \param fontFamily the font family (or family alias) to be replaced, i.e. @c Helvetica
   * \param replacementFamily the family of the embeddable replacement font, i.e. <tt>Liberation Sans</tt>.
@@ -310,9 +304,9 @@ public:
   *     free fonts with compatible metrics (Liberation, Croscore, URW base 35, TeX Gyre,
   *     GNU FreeFont) followed by the common system fonts Arial, Times New Roman and
   *     Courier New;
-  * \li for Symbol: Standard Symbols PS, Standard Symbols L, OpenSymbol and Symbol;
-  *     for ZapfDingbats: D050000L, Dingbats, Noto Sans Symbols 2, DejaVu Sans and
-  *     Zapf Dingbats. Since text for these fonts is translated to Unicode for the
+  * \li for Symbol: Standard Symbols PS, Standard Symbols L, Symbol and OpenSymbol;
+  *     for ZapfDingbats: D050000L, Dingbats, Zapf Dingbats, Noto Sans Symbols 2 and
+  *     DejaVu Sans. Since text for these fonts is translated to Unicode for the
   *     replacement (see SetEmbeddableFontReplacement()), a candidate is only used if
   *     it contains those Unicode characters.
   *
