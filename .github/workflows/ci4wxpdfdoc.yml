@@ -46,6 +46,9 @@ jobs:
       run: |
         pwd
         ./samples/minimal/minimal -t -s ./samples/minimal -f ../../lib/fonts
+    - name: Automated tests
+      run: |
+        make check
     - name: Installing
       run: |
         sudo make install
