@@ -1678,7 +1678,11 @@ NormalizeFamilyName(const wxString& family)
 * wxPdfFontDetails::SetCharacterMap()), and a replacement is only accepted
 * if it contains the characters the encoding denotes (see GetEmbeddableFont()).
 *
-* Where to get the free fonts, if the operating system doesn't provide them:
+* For Symbol and ZapfDingbats the metric-compatible fonts (URW and the
+* original fonts) come before the Unicode fonts with different widths.
+*
+* Where to get the free fonts, if the operating system doesn't provide them
+* (see also the documentation page "fontreplacement" in pdfdocdef.h):
 * \li Liberation: https://github.com/liberationfonts/liberation-fonts
 * \li Croscore (Arimo, Tinos, Cousine): https://fonts.google.com
 * \li URW base 35 (Nimbus, Standard Symbols PS, D050000L): https://github.com/ArtifexSoftware/urw-base35-fonts
@@ -1702,9 +1706,9 @@ const wxPdfEmbeddableReplacementDesc gs_embeddableReplacements[] =
                         wxS("TeX Gyre Termes"), wxS("FreeSerif"), wxS("Times New Roman"), wxS("Times"), NULL } },
   { wxS("courier"),   { wxS("Liberation Mono"), wxS("Cousine"), wxS("Nimbus Mono PS"), wxS("Nimbus Mono L"),
                         wxS("TeX Gyre Cursor"), wxS("FreeMono"), wxS("Courier New"), wxS("Courier"), NULL } },
-  { wxS("symbol"),    { wxS("Standard Symbols PS"), wxS("Standard Symbols L"), wxS("OpenSymbol"), wxS("Symbol"), NULL } },
-  { wxS("zapfdingbats"), { wxS("D050000L"), wxS("Dingbats"), wxS("Noto Sans Symbols 2"), wxS("DejaVu Sans"),
-                        wxS("Zapf Dingbats"), NULL } },
+  { wxS("symbol"),    { wxS("Standard Symbols PS"), wxS("Standard Symbols L"), wxS("Symbol"), wxS("OpenSymbol"), NULL } },
+  { wxS("zapfdingbats"), { wxS("D050000L"), wxS("Dingbats"), wxS("Zapf Dingbats"),
+                        wxS("Noto Sans Symbols 2"), wxS("DejaVu Sans"), NULL } },
   { NULL,             { NULL } }
 };
 
