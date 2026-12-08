@@ -739,6 +739,7 @@ wxPdfDCImpl::DoGradientFillLinear(const wxRect& rect,
   m_pdfDocument->SetFillGradient(ScaleLogicalToPdfX(rect.GetX()), ScaleLogicalToPdfY(rect.GetY()),
                                  ScaleLogicalToPdfXRel(rect.GetWidth()),
                                  ScaleLogicalToPdfYRel(rect.GetHeight()), gradient);
+  SetupAlpha();
   CalcBoundingBox(rect.GetX(), rect.GetY());
   CalcBoundingBox(rect.GetX() + rect.GetWidth(), rect.GetY() + rect.GetHeight());
 }
@@ -1083,12 +1084,15 @@ wxPdfDCImpl::DoDrawBitmap(const wxBitmap& bitmap, wxCoord x, wxCoord y, bool use
     SetBrush(m_textBackgroundColour);
     DoDrawRectangle(x, y, w, h);
     SetBrush(m_textForegroundColour);
+    // images carry their own transparency
+    m_pdfDocument->SetAlpha(1.0, 1.0);
     m_pdfDocument->Image(imgName, image, xx, yy, ww, hh, wxPdfLink(-1), idMask, m_jpegFormat, m_jpegQuality);
     SetBrush(saveBrush);
     SetPen(savePen);
   }
   else
   {
+    m_pdfDocument->SetAlpha(1.0, 1.0);
     m_pdfDocument->Image(imgName, image, xx, yy, ww, hh, wxPdfLink(-1), idMask, m_jpegFormat, m_jpegQuality);
   }
 }
