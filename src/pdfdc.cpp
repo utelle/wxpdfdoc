@@ -696,8 +696,51 @@ wxPdfDCImpl::DoGradientFillLinear(const wxRect& rect,
                               const wxColour& destColour,
                               wxDirection nDirection)
 {
-  // TODO: native implementation
-  wxDCImpl::DoGradientFillLinear(rect, initialColour, destColour, nDirection);
+  wxCHECK_RET(m_pdfDocument, wxS("Invalid PDF DC"));
+  // a shading can't vary its opacity, so fall back to generic implementation
+  if (initialColour.Alpha() != destColour.Alpha())
+  {
+    wxDCImpl::DoGradientFillLinear(rect, initialColour, destColour, nDirection);
+    return;
+  }
+  if (rect.GetWidth() <= 0 || rect.GetHeight() <= 0)
+  {
+    return;
+  }
+
+  // Gradient vector is in the unit square of the filled area, where (0, 0) is the
+  // bottom-left corner and (0, 1) the top-left corner.
+  double x1 = 0, y1 = 0, x2 = 1, y2 = 0;
+  switch (nDirection)
+  {
+    case wxWEST:
+      x1 = 1; y1 = 0; x2 = 0; y2 = 0;
+      break;
+    case wxNORTH:
+      x1 = 0; y1 = 0; x2 = 0; y2 = 1;
+      break;
+    case wxSOUTH:
+      x1 = 0; y1 = 1; x2 = 0; y2 = 0;
+      break;
+    case wxEAST:
+    default:
+      break;
+  }
+  const int gradient = m_pdfDocument->AxialGradient(wxPdfColour(initialColour),
+                                                    wxPdfColour(destColour),
+                                                    x1, y1, x2, y2);
+  if (gradient <= 0)
+  {
+    wxDCImpl::DoGradientFillLinear(rect, initialColour, destColour, nDirection);
+    return;
+  }
+  const double alpha = (double) initialColour.Alpha() / 255.0;
+  m_pdfDocument->SetAlpha(alpha, alpha);
+  m_pdfDocument->SetFillGradient(ScaleLogicalToPdfX(rect.GetX()), ScaleLogicalToPdfY(rect.GetY()),
+                                 ScaleLogicalToPdfXRel(rect.GetWidth()),
+                                 ScaleLogicalToPdfYRel(rect.GetHeight()), gradient);
+  CalcBoundingBox(rect.GetX(), rect.GetY());
+  CalcBoundingBox(rect.GetX() + rect.GetWidth(), rect.GetY() + rect.GetHeight());
 }
 
 void
