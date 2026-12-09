@@ -669,7 +669,6 @@ public:
   */
   int GetECI() const { return m_eci; }
 
-  // TODO
   /// Set Extended Channel Interpretation (segment 0 eci)
   /**
   * \param ECIIndex index of Extended Channel Interpretation

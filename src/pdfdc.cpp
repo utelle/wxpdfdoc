@@ -403,7 +403,6 @@ wxPdfDCImpl::SetBackground(const wxBrush& brush)
 void
 wxPdfDCImpl::SetBackgroundMode(int mode)
 {
-  // TODO: check implementation
   m_backgroundMode = (mode == wxBRUSHSTYLE_TRANSPARENT) ? wxBRUSHSTYLE_TRANSPARENT : wxBRUSHSTYLE_SOLID;
 }
 
@@ -477,7 +476,6 @@ wxPdfDCImpl::CanGetTextExtent() const
 int
 wxPdfDCImpl::GetDepth() const
 {
-  // TODO: check value
   return 32;
 }
 
@@ -975,7 +973,7 @@ void
 wxPdfDCImpl::DoDrawCheckMark(wxCoord x, wxCoord y,
                              wxCoord width, wxCoord height)
 {
-  // TODO: native implementation?
+  // the generic implementation draws the check mark with lines, which are vectors in PDF
   wxDCImpl::DoDrawCheckMark(x, y, width, height);
 }
 
