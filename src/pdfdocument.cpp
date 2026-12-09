@@ -287,6 +287,8 @@ wxPdfDocument::Initialize(int orientation)
 
 wxPdfDocument::~wxPdfDocument()
 {
+  ClearGraphicState();
+
   wxPdfFontHashMap::iterator font = m_fonts->begin();
   for (font = m_fonts->begin(); font != m_fonts->end(); font++)
   {
