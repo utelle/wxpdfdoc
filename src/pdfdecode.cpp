@@ -229,7 +229,7 @@ wxPdfParser::DecodePredictor(wxMemoryOutputStream* osIn, wxPdfObject* dicPar)
   }
 
   wxMemoryInputStream dataStream(*osIn);
-  wxMemoryOutputStream* osOut = new wxMemoryOutputStream();;
+  wxMemoryOutputStream* osOut = new wxMemoryOutputStream();
 
   char* curr = new char[bytesPerRow];
   char* prior = new char[bytesPerRow];
@@ -274,7 +274,7 @@ wxPdfParser::DecodePredictor(wxMemoryOutputStream* osIn, wxPdfObject* dicPar)
       case 3: //PNG_FILTER_AVERAGE
         for (i = 0; i < bytesPerPixel; i++)
         {
-          curr[i] += prior[i] / 2;
+          curr[i] += (prior[i] & 0xff) / 2;
         }
         for (i = bytesPerPixel; i < bytesPerRow; i++)
         {
