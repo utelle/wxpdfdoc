@@ -16,8 +16,7 @@
 
 // wxPdfDocument headers
 #include "wx/pdfdocdef.h"
-
-// TODO: include Header for wxPdfBlendMode
+#include "wx/pdfproperties.h"
 
 class WXDLLIMPEXP_FWD_PDFDOC wxPdfShape;
 

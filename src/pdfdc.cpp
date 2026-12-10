@@ -403,7 +403,6 @@ wxPdfDCImpl::SetBackground(const wxBrush& brush)
 void
 wxPdfDCImpl::SetBackgroundMode(int mode)
 {
-  // TODO: check implementation
   m_backgroundMode = (mode == wxBRUSHSTYLE_TRANSPARENT) ? wxBRUSHSTYLE_TRANSPARENT : wxBRUSHSTYLE_SOLID;
 }
 
@@ -477,7 +476,6 @@ wxPdfDCImpl::CanGetTextExtent() const
 int
 wxPdfDCImpl::GetDepth() const
 {
-  // TODO: check value
   return 32;
 }
 
@@ -750,8 +748,56 @@ wxPdfDCImpl::DoGradientFillConcentric(const wxRect& rect,
                                   const wxColour& destColour,
                                   const wxPoint& circleCenter)
 {
-  // TODO: native implementation
-  wxDCImpl::DoGradientFillConcentric(rect, initialColour, destColour, circleCenter);
+  wxCHECK_RET(m_pdfDocument, wxS("Invalid PDF DC"));
+  // a shading can't vary its opacity, so fall back to generic implementation
+  if (initialColour.Alpha() != destColour.Alpha())
+  {
+    wxDCImpl::DoGradientFillConcentric(rect, initialColour, destColour, circleCenter);
+    return;
+  }
+  if (rect.GetWidth() <= 0 || rect.GetHeight() <= 0)
+  {
+    return;
+  }
+
+  // Like the generic implementation, the radius is half of the rect's smaller side
+  // and the circle's center is relative to the rect's top-left corner.
+  const int radius = wxMin(rect.GetWidth(), rect.GetHeight()) / 2;
+  if (radius <= 0)
+  {
+    wxDCImpl::DoGradientFillConcentric(rect, initialColour, destColour, circleCenter);
+    return;
+  }
+
+  // The shading is mapped onto the unit square of the filled area, so filling a
+  // non-square rect directly would stretch the circle into an ellipse. Instead, fill
+  // a square centered on the circle that covers the whole rect, clipped to the rect.
+  const int halfSide = wxMax(wxMax(abs(circleCenter.x), abs(rect.GetWidth() - circleCenter.x)),
+                             wxMax(abs(circleCenter.y), abs(rect.GetHeight() - circleCenter.y)));
+  // the center circle has radius 0, the outer one ends where the generic fill
+  // reaches destColour; the shading extends beyond it in destColour
+  const int gradient = m_pdfDocument->RadialGradient(wxPdfColour(initialColour),
+                                                     wxPdfColour(destColour),
+                                                     0.5, 0.5, 0,
+                                                     0.5, 0.5, (double) radius / (2.0 * halfSide));
+  if (gradient <= 0)
+  {
+    wxDCImpl::DoGradientFillConcentric(rect, initialColour, destColour, circleCenter);
+    return;
+  }
+  const double alpha = (double) initialColour.Alpha() / 255.0;
+  m_pdfDocument->SetAlpha(alpha, alpha);
+  m_pdfDocument->ClippingRect(ScaleLogicalToPdfX(rect.GetX()), ScaleLogicalToPdfY(rect.GetY()),
+                              ScaleLogicalToPdfXRel(rect.GetWidth()),
+                              ScaleLogicalToPdfYRel(rect.GetHeight()));
+  m_pdfDocument->SetFillGradient(ScaleLogicalToPdfX(rect.GetX() + circleCenter.x - halfSide),
+                                 ScaleLogicalToPdfY(rect.GetY() + circleCenter.y - halfSide),
+                                 ScaleLogicalToPdfXRel(2 * halfSide),
+                                 ScaleLogicalToPdfYRel(2 * halfSide), gradient);
+  m_pdfDocument->UnsetClipping();
+  SetupAlpha();
+  CalcBoundingBox(rect.GetX(), rect.GetY());
+  CalcBoundingBox(rect.GetX() + rect.GetWidth(), rect.GetY() + rect.GetHeight());
 }
 
 bool
@@ -927,7 +973,7 @@ void
 wxPdfDCImpl::DoDrawCheckMark(wxCoord x, wxCoord y,
                              wxCoord width, wxCoord height)
 {
-  // TODO: native implementation?
+  // the generic implementation draws the check mark with lines, which are vectors in PDF
   wxDCImpl::DoDrawCheckMark(x, y, width, height);
 }
 
