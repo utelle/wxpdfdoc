@@ -217,6 +217,24 @@ wxPdfFontSubsetCff::CreateSubset(wxInputStream* inFont, wxPdfChar2GlyphMap* used
   bool ok = ReadCffFont();
   if (ok)
   {
+    // Glyph ids come from the font's cmap and are not trusted:
+    // map ids outside the CharStrings index to .notdef (glyph 0),
+    // keeping the positions of the subset glyphs unchanged
+    if (m_numGlyphs <= 0)
+    {
+      ok = false;
+    }
+    int j;
+    for (j = 0; ok && j < m_numGlyphsUsed; ++j)
+    {
+      if (m_usedGlyphs[j] < 0 || m_usedGlyphs[j] >= m_numGlyphs)
+      {
+        m_usedGlyphs[j] = 0;
+      }
+    }
+  }
+  if (ok)
+  {
     GenerateFontSubset();
     WriteFontSubset();
   }
@@ -535,10 +553,28 @@ wxPdfFontSubsetCff::ReadTopDict()
         ok = ReadCidFontDict();
       }
     }
+    if (ok)
+    {
+      // Every font dictionary index in FDSelect must refer to an entry of FDArray
+      size_t j;
+      for (j = 0; ok && j < m_fdSelect.GetCount(); ++j)
+      {
+        ok = (m_fdSelect[j] >= 0 && m_fdSelect[j] < m_numFontDicts);
+      }
+      if (!ok)
+      {
+        wxLogError(wxString(wxS("wxPdfFontSubsetCff::ReadCffFont: ")) +
+                   wxString(_("Invalid FDSelect entry.")));
+      }
+    }
   }
   else
   {
     wxPdfCffDictElement* privateOp = FindDictElement(m_topDict, PRIVATE_OP);
+    if (privateOp == NULL)
+    {
+      return false;
+    }
     SeekI((privateOp->GetArgument())->GetOffset());
     size = DecodeInteger();
     offset = DecodeInteger();

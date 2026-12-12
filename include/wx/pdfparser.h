@@ -460,8 +460,26 @@ protected:
   static wxFileSystem* GetFileSystem();
 
 private:
+  /// Parse the page tree, limiting the nesting depth
+  bool ParsePageTree(wxPdfDictionary* pages, int depth);
+
+  /// Get the resources of a page, limiting the depth of the parent chain
+  wxPdfObject* GetPageResources(wxPdfObject* page, int depth);
+
+  /// Get a page box, limiting the depth of the parent chain
+  wxPdfArrayDouble* GetPageBox(wxPdfDictionary* page, const wxString& boxIndex, int depth);
+
+  /// Get a page rotation, limiting the depth of the parent chain
+  int GetPageRotation(wxPdfDictionary* page, int depth);
+
+  /// Parse a cross reference stream, keeping track of the visited streams
+  bool ParseXRefStream(int ptr, bool setTrailer, wxArrayInt& visited);
+
   /// Reserve at least count cross reference entries
-  void ReserveXRef(size_t count);
+  /**
+  * \return false if count exceeds the supported number of objects
+  */
+  bool ReserveXRef(size_t count);
 
   bool              m_initialized;     ///< Flag whether parser is properly initialized
   int               m_fileSize;        ///< File size

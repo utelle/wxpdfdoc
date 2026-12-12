@@ -46,19 +46,29 @@ wxPdfXRefEntry::~wxPdfXRefEntry()
 {
 }
 
-void
+// Maximum number of indirect objects accepted in a PDF file
+// (implementation limit given in Annex C of the PDF 1.7 specification)
+static const size_t MAX_XREF_ENTRIES = 8388607;
+
+// Maximum nesting depth of the page tree and of /Parent chains
+static const int MAX_PAGE_TREE_DEPTH = 256;
+
+bool
 wxPdfParser::ReserveXRef(size_t count)
 {
-  size_t currentCount = m_xref.GetCount();
-  if (count > (size_t) INT_MAX)
+  if (count > MAX_XREF_ENTRIES)
   {
     // a negative int converted to size_t, or an absurd size
-    return;
+    wxLogError(wxString(wxS("wxPdfParser::ReserveXRef: ")) +
+               wxString(_("Number of cross-reference entries too large.")));
+    return false;
   }
+  size_t currentCount = m_xref.GetCount();
   if (count > currentCount)
   {
     m_xref.Add(wxPdfXRefEntry(), count-currentCount);
   }
+  return true;
 }
 
 wxFileSystem* wxPdfParser::ms_fileSystem = NULL;
@@ -268,9 +278,17 @@ wxPdfParser::ParseDocument()
               delete versionEntry;
             }
           }
-          wxPdfDictionary* pages = (wxPdfDictionary*) ResolveObject(m_root->Get(wxS("Pages")));
-          ok = ParsePageTree(pages);
-          delete pages;
+          wxPdfObject* pagesObj = ResolveObject(m_root->Get(wxS("Pages")));
+          if (pagesObj != NULL && pagesObj->GetType() == OBJTYPE_DICTIONARY)
+          {
+            ok = ParsePageTree((wxPdfDictionary*) pagesObj);
+          }
+          else
+          {
+            wxLogError(wxString(wxS("wxPdfParser::ParseDocument: ")) +
+                       wxString(_("Page tree root not found or invalid.")));
+          }
+          delete pagesObj;
         }
       }
     }
@@ -512,23 +530,49 @@ wxPdfParser::SetupDecryptor()
 bool
 wxPdfParser::ParsePageTree(wxPdfDictionary* pages)
 {
+  return ParsePageTree(pages, 0);
+}
+
+bool
+wxPdfParser::ParsePageTree(wxPdfDictionary* pages, int depth)
+{
   bool ok = false;
-  // Get the kids dictionary
-  wxPdfArray* kids = (wxPdfArray*) ResolveObject(pages->Get(wxS("Kids")));
-  if (kids != NULL)
+  if (depth > MAX_PAGE_TREE_DEPTH)
   {
+    wxLogError(wxString(wxS("wxPdfParser::ParsePageTree: ")) +
+               wxString(_("Page tree nested too deeply or cyclic.")));
+    return false;
+  }
+  // Get the kids dictionary
+  wxPdfObject* kidsObj = ResolveObject(pages->Get(wxS("Kids")));
+  if (kidsObj != NULL && kidsObj->GetType() == OBJTYPE_ARRAY)
+  {
+    wxPdfArray* kids = (wxPdfArray*) kidsObj;
     size_t nKids = kids->GetSize();
     size_t j;
     ok = true;
-    for (j = 0; j < nKids; j++)
+    for (j = 0; ok && j < nKids; j++)
     {
-      wxPdfDictionary* page = (wxPdfDictionary*) ResolveObject(kids->Get(j));
-      wxPdfName* type = (wxPdfName*) page->Get(wxS("Type"));
-      if (type->GetName() == wxS("Pages"))
+      wxPdfObject* pageObj = ResolveObject(kids->Get(j));
+      if (pageObj == NULL || pageObj->GetType() != OBJTYPE_DICTIONARY)
+      {
+        wxLogError(wxString(wxS("wxPdfParser::ParsePageTree: ")) +
+                   wxString(_("Invalid entry in /Kids array.")));
+        if (pageObj != NULL && pageObj->IsCreatedIndirect())
+        {
+          delete pageObj;
+        }
+        ok = false;
+        break;
+      }
+      wxPdfDictionary* page = (wxPdfDictionary*) pageObj;
+      wxPdfObject* type = page->Get(wxS("Type"));
+      if (type != NULL && type->GetType() == OBJTYPE_NAME &&
+          ((wxPdfName*) type)->GetName() == wxS("Pages"))
       {
         // If one of the kids is an embedded
         // /Pages array, resolve it as well.
-        ok = ok && ParsePageTree(page);
+        ok = ParsePageTree(page, depth + 1);
         delete page;
       }
       else
@@ -539,6 +583,15 @@ wxPdfParser::ParsePageTree(wxPdfDictionary* pages)
     if (kids->IsCreatedIndirect())
     {
       delete kids;
+    }
+  }
+  else if (kidsObj != NULL)
+  {
+    wxLogError(wxString(wxS("wxPdfParser::ParsePageTree: ")) +
+               wxString(_("/Kids is not an array.")));
+    if (kidsObj->IsCreatedIndirect())
+    {
+      delete kidsObj;
     }
   }
   else
@@ -563,8 +616,19 @@ wxPdfParser::GetPageResources(unsigned int pageno)
 wxPdfObject*
 wxPdfParser::GetPageResources(wxPdfObject* page)
 {
+  return GetPageResources(page, 0);
+}
+
+wxPdfObject*
+wxPdfParser::GetPageResources(wxPdfObject* page, int depth)
+{
   wxPdfObject* resources = NULL;
-  wxPdfDictionary* dic = (wxPdfDictionary*) ResolveObject(page);
+  wxPdfObject* pageObj = ResolveObject(page);
+  if (depth > MAX_PAGE_TREE_DEPTH || pageObj == NULL || pageObj->GetType() != OBJTYPE_DICTIONARY)
+  {
+    return NULL;
+  }
+  wxPdfDictionary* dic = (wxPdfDictionary*) pageObj;
 
   // If the current object has a resources dictionary associated with it,
   // we use it. Otherwise, we move back to its parent object.
@@ -578,7 +642,7 @@ wxPdfParser::GetPageResources(wxPdfObject* page)
     wxPdfObject* parent = ResolveObject(dic->Get(wxS("Parent")));
     if (parent != NULL)
     {
-      resources = GetPageResources(parent);
+      resources = GetPageResources(parent, depth + 1);
       delete parent;
     }
   }
@@ -681,25 +745,42 @@ wxPdfParser::GetPageArtBox(unsigned int pageno)
 wxPdfArrayDouble*
 wxPdfParser::GetPageBox(wxPdfDictionary* page, const wxString& boxIndex)
 {
+  return GetPageBox(page, boxIndex, 0);
+}
+
+wxPdfArrayDouble*
+wxPdfParser::GetPageBox(wxPdfDictionary* page, const wxString& boxIndex, int depth)
+{
   wxPdfArrayDouble* pageBox = NULL;
-  wxPdfArray* box = (wxPdfArray*) ResolveObject(page->Get(boxIndex));
-  if (box == NULL)
+  if (depth > MAX_PAGE_TREE_DEPTH)
   {
-    wxPdfDictionary* parent = (wxPdfDictionary*) ResolveObject(page->Get(wxS("Parent")));
+    return NULL;
+  }
+  wxPdfObject* boxObj = ResolveObject(page->Get(boxIndex));
+  if (boxObj == NULL)
+  {
+    wxPdfObject* parent = ResolveObject(page->Get(wxS("Parent")));
     if (parent != NULL)
     {
-      pageBox = GetPageBox(parent, boxIndex);
+      if (parent->GetType() == OBJTYPE_DICTIONARY)
+      {
+        pageBox = GetPageBox((wxPdfDictionary*) parent, boxIndex, depth + 1);
+      }
       delete parent;
     }
   }
-  else
+  else if (boxObj->GetType() == OBJTYPE_ARRAY)
   {
+    wxPdfArray* box = (wxPdfArray*) boxObj;
     pageBox = new wxPdfArrayDouble();
     size_t j;
     for (j = 0; j < box->GetSize(); j++)
     {
-      wxPdfNumber* item = (wxPdfNumber*) box->Get(j);
-      pageBox->Add(item->GetValue());
+      wxPdfObject* item = box->Get(j);
+      if (item != NULL && item->GetType() == OBJTYPE_NUMBER)
+      {
+        pageBox->Add(((wxPdfNumber*) item)->GetValue());
+      }
     }
   }
   return pageBox;
@@ -714,20 +795,33 @@ wxPdfParser::GetPageRotation(unsigned int pageno)
 int
 wxPdfParser::GetPageRotation (wxPdfDictionary* page)
 {
+  return GetPageRotation(page, 0);
+}
+
+int
+wxPdfParser::GetPageRotation(wxPdfDictionary* page, int depth)
+{
   int pageRotation = 0;
-  wxPdfNumber* rotation = (wxPdfNumber*) ResolveObject(page->Get(wxS("Rotate")));
+  if (depth > MAX_PAGE_TREE_DEPTH)
+  {
+    return 0;
+  }
+  wxPdfObject* rotation = ResolveObject(page->Get(wxS("Rotate")));
   if (rotation == NULL)
   {
-    wxPdfDictionary* parent = (wxPdfDictionary*) ResolveObject(page->Get(wxS("Parent")));
+    wxPdfObject* parent = ResolveObject(page->Get(wxS("Parent")));
     if (parent != NULL)
     {
-      pageRotation = GetPageRotation(parent);
+      if (parent->GetType() == OBJTYPE_DICTIONARY)
+      {
+        pageRotation = GetPageRotation((wxPdfDictionary*) parent, depth + 1);
+      }
       delete parent;
     }
   }
-  else
+  else if (rotation->GetType() == OBJTYPE_NUMBER)
   {
-    pageRotation = rotation->GetInt();
+    pageRotation = ((wxPdfNumber*) rotation)->GetInt();
   }
   return pageRotation;
 }
@@ -759,13 +853,18 @@ wxPdfParser::ParseXRef()
     m_trailer = ParseXRefSection();
     wxPdfDictionary* trailer1 = m_trailer;
     wxPdfDictionary* trailer2 = NULL;
+    wxArrayInt visited;
+    visited.Add(startxref);
     while (trailer1 != NULL)
     {
-      wxPdfNumber* prev = (wxPdfNumber*) trailer1->Get(wxS("Prev"));
+      wxPdfObject* prev = trailer1->Get(wxS("Prev"));
       trailer2 = trailer1;
-      if (prev != NULL)
+      if (prev != NULL && prev->GetType() == OBJTYPE_NUMBER &&
+          visited.Index(((wxPdfNumber*) prev)->GetInt()) == wxNOT_FOUND)
       {
-        m_tokens->Seek(prev->GetInt());
+        int prevOffset = ((wxPdfNumber*) prev)->GetInt();
+        visited.Add(prevOffset);
+        m_tokens->Seek(prevOffset);
         trailer1 = ParseXRefSection();
       }
       else
@@ -836,7 +935,10 @@ wxPdfParser::ParseXRefSection()
       }
       m_tokens->Seek(back);
     }
-    ReserveXRef(end);
+    if (!ReserveXRef(end))
+    {
+      return NULL;
+    }
 
     int k;
     for (k = start; k < end; ++k)
@@ -875,9 +977,25 @@ wxPdfParser::ParseXRefSection()
       }
     }
   }
-  wxPdfDictionary* trailer = (wxPdfDictionary*) ParseObject();
-  wxPdfNumber* xrefSize = (wxPdfNumber*) trailer->Get(wxS("Size"));
-  ReserveXRef(xrefSize->GetInt());
+  wxPdfObject* trailerObj = ParseObject();
+  if (trailerObj == NULL || trailerObj->GetType() != OBJTYPE_DICTIONARY)
+  {
+    wxLogError(wxString(wxS("wxPdfParser::ParseXRefSection: ")) +
+               wxString(_("Trailer dictionary not found.")));
+    delete trailerObj;
+    return NULL;
+  }
+  wxPdfDictionary* trailer = (wxPdfDictionary*) trailerObj;
+  wxPdfObject* xrefSize = trailer->Get(wxS("Size"));
+  if (xrefSize == NULL || xrefSize->GetType() != OBJTYPE_NUMBER ||
+      ((wxPdfNumber*) xrefSize)->GetInt() < 0 ||
+      !ReserveXRef(((wxPdfNumber*) xrefSize)->GetInt()))
+  {
+    wxLogError(wxString(wxS("wxPdfParser::ParseXRefSection: ")) +
+               wxString(_("Trailer entry /Size missing or invalid.")));
+    delete trailer;
+    return NULL;
+  }
 
   wxPdfObject* xrs = trailer->Get(wxS("XRefStm"));
   if (xrs != NULL && xrs->GetType() == OBJTYPE_NUMBER)
@@ -891,8 +1009,21 @@ wxPdfParser::ParseXRefSection()
 bool
 wxPdfParser::ParseXRefStream(int ptr, bool setTrailer)
 {
+  wxArrayInt visited;
+  return ParseXRefStream(ptr, setTrailer, visited);
+}
+
+bool
+wxPdfParser::ParseXRefStream(int ptr, bool setTrailer, wxArrayInt& visited)
+{
   int idx, k;
 
+  if (visited.Index(ptr) != wxNOT_FOUND)
+  {
+    // cyclic /Prev chain
+    return false;
+  }
+  visited.Add(ptr);
   m_tokens->Seek(ptr);
   int streamRef = 0;
   if (!m_tokens->NextToken())
@@ -926,15 +1057,51 @@ wxPdfParser::ParseXRefStream(int ptr, bool setTrailer)
       return false;
     }
   }
-  if (stm == NULL || stm->Get(wxS("Size")) == NULL)
+  wxPdfObject* sizeObj = (stm != NULL) ? stm->Get(wxS("Size")) : NULL;
+  if (sizeObj == NULL || sizeObj->GetType() != OBJTYPE_NUMBER)
   {
     delete object;
     return false;
   }
-  int size = ((wxPdfNumber*) stm->Get(wxS("Size")))->GetInt();
+  int size = ((wxPdfNumber*) sizeObj)->GetInt();
+
+  // Validate /W: 3 non-negative field widths of at most 8 bytes each
+  int wc[3];
+  wxPdfObject* wObj = stm->Get(wxS("W"));
+  bool ok = (size >= 0) && wObj != NULL && wObj->GetType() == OBJTYPE_ARRAY &&
+            ((wxPdfArray*) wObj)->GetSize() >= 3;
+  for (k = 0; ok && k < 3; ++k)
+  {
+    wxPdfObject* wItem = ((wxPdfArray*) wObj)->Get(k);
+    ok = (wItem != NULL && wItem->GetType() == OBJTYPE_NUMBER);
+    if (ok)
+    {
+      wc[k] = ((wxPdfNumber*) wItem)->GetInt();
+      ok = (wc[k] >= 0 && wc[k] <= 8);
+    }
+  }
+
+  // Validate /Index: pairs of numbers
+  wxPdfObject* obj = stm->Get(wxS("Index"));
+  if (ok && obj != NULL)
+  {
+    ok = (obj->GetType() == OBJTYPE_ARRAY) && (((wxPdfArray*) obj)->GetSize() % 2 == 0);
+    for (idx = 0; ok && (size_t) idx < ((wxPdfArray*) obj)->GetSize(); ++idx)
+    {
+      wxPdfObject* item = ((wxPdfArray*) obj)->Get(idx);
+      ok = (item != NULL && item->GetType() == OBJTYPE_NUMBER);
+    }
+  }
+  if (!ok || !ReserveXRef(size))
+  {
+    wxLogError(wxString(wxS("wxPdfParser::ParseXRefStream: ")) +
+               wxString(_("Invalid cross-reference stream.")));
+    delete object;
+    return false;
+  }
+
   bool indexAllocated = false;
   wxPdfArray* index;
-  wxPdfObject* obj = stm->Get(wxS("Index"));
   if (obj == NULL)
   {
     indexAllocated = true;
@@ -946,10 +1113,9 @@ wxPdfParser::ParseXRefStream(int ptr, bool setTrailer)
   {
     index = (wxPdfArray*) obj;
   }
-  wxPdfArray* w = (wxPdfArray*) stm->Get(wxS("W"));
   int prev = -1;
   obj = stm->Get(wxS("Prev"));
-  if (obj != NULL)
+  if (obj != NULL && obj->GetType() == OBJTYPE_NUMBER)
   {
     prev = ((wxPdfNumber* )obj)->GetInt();
   }
@@ -957,7 +1123,6 @@ wxPdfParser::ParseXRefStream(int ptr, bool setTrailer)
   // type 0 -> -1, 0
   // type 1 -> offset, 0
   // type 2 -> index, obj num
-  ReserveXRef(size);
 
   GetStreamBytes(stm);
   wxMemoryOutputStream* streamBuffer = stm->GetBuffer();
@@ -967,21 +1132,15 @@ wxPdfParser::ParseXRefStream(int ptr, bool setTrailer)
   streamBytes.Read(buffer, inLength);
 
   int bptr = 0;
-  int wc[3];
-  for (k = 0; k < 3; ++k)
-  {
-    wc[k] = ((wxPdfNumber*) (w->Get(k)))->GetInt();
-  }
   for (idx = 0; (size_t) idx < index->GetSize(); idx += 2)
   {
     int start = ((wxPdfNumber*) (index->Get(idx)))->GetInt();
     int length = ((wxPdfNumber*) (index->Get(idx + 1)))->GetInt();
-    if (start < 0 || length < 0 || start > INT_MAX - length)
+    if (start < 0 || length < 0 || start > INT_MAX - length || !ReserveXRef(start+length))
     {
-      // invalid subsection: negative first object number or count, or start+length overflows
+      // invalid subsection: negative first object number or count, or start+length too large
       continue;
     }
-    ReserveXRef(start+length);
     while (length-- > 0)
     {
       wxPdfXRefEntry& xrefEntry = m_xref[start];
@@ -993,18 +1152,18 @@ wxPdfParser::ParseXRefStream(int ptr, bool setTrailer)
           type = 0;
           for (k = 0; k < wc[0]; ++k)
           {
-            type = (type << 8) + (buffer[bptr++] & 0xff);
+            type = (int) (((unsigned int) type << 8) + (buffer[bptr++] & 0xff));
           }
         }
         int field2 = 0;
         for (k = 0; k < wc[1]; ++k)
         {
-          field2 = (field2 << 8) + (buffer[bptr++] & 0xff);
+          field2 = (int) (((unsigned int) field2 << 8) + (buffer[bptr++] & 0xff));
         }
         int field3 = 0;
         for (k = 0; k < wc[2]; ++k)
         {
-          field3 = (field3 << 8) + (buffer[bptr++] & 0xff);
+          field3 = (int) (((unsigned int) field3 << 8) + (buffer[bptr++] & 0xff));
         }
         if (xrefEntry.m_ofs_idx == 0 && xrefEntry.m_gen_ref == 0)
         {
@@ -1059,7 +1218,7 @@ wxPdfParser::ParseXRefStream(int ptr, bool setTrailer)
   {
     return true;
   }
-  return ParseXRefStream(prev, false);
+  return ParseXRefStream(prev, false, visited);
 }
 
 wxPdfDictionary*
@@ -1357,8 +1516,14 @@ wxPdfParser::ParseObjectStream(wxPdfStream* objStm, int idx)
 {
   wxPdfObject* obj = NULL;
 
-  wxPdfNumber* firstNumber = (wxPdfNumber*) ResolveObject(objStm->Get(wxS("First")));
-  int first = firstNumber->GetInt();
+  wxPdfObject* firstNumber = ResolveObject(objStm->Get(wxS("First")));
+  if (firstNumber == NULL || firstNumber->GetType() != OBJTYPE_NUMBER)
+  {
+    wxLogError(wxString(wxS("wxPdfParser::ParseOneObjStm: ")) +
+               wxString(_("Invalid /First entry in ObjStm.")));
+    return NULL;
+  }
+  int first = ((wxPdfNumber*) firstNumber)->GetInt();
   if (objStm->GetBuffer() == NULL)
   {
     bool saveUseRawStream = m_useRawStream;
@@ -1382,8 +1547,9 @@ wxPdfParser::ParseObjectStream(wxPdfStream* objStm, int idx)
     int objCount = idx + 1;
     if (m_cacheObjects)
     {
-      wxPdfNumber* objCountNumber = (wxPdfNumber*) ResolveObject(objStm->Get(wxS("N")));
-      objCount = objCountNumber->GetInt();
+      wxPdfObject* objCountNumber = ResolveObject(objStm->Get(wxS("N")));
+      objCount = (objCountNumber != NULL && objCountNumber->GetType() == OBJTYPE_NUMBER)
+                 ? ((wxPdfNumber*) objCountNumber)->GetInt() : 0;
     }
     int offset;
     int k;

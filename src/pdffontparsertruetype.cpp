@@ -1269,6 +1269,12 @@ wxPdfFontParserTrueType::ReadMaps()
   head.m_yMax = ReadShort();
   head.m_macStyle = ReadUShort();
   ReleaseTable();
+  if (head.m_unitsPerEm == 0)
+  {
+    wxLogError(wxString(wxS("wxPdfFontParser::ReadMaps: ")) +
+               wxString::Format(_("Invalid unitsPerEm in table 'head' of '%s,%s'."), m_fileName.c_str(), m_style.c_str()));
+    return false;
+  }
 
   entry = m_tableDirectory->find(wxS("hhea"));
   if (entry == m_tableDirectory->end())
@@ -1809,6 +1815,10 @@ wxPdfFontParserTrueType::ReadKerning(int unitsPerEm)
 int
 wxPdfFontParserTrueType::GetGlyphWidth(unsigned int glyph)
 {
+  if (m_glyphWidths.IsEmpty())
+  {
+    return 0;
+  }
   if (glyph >= m_glyphWidths.GetCount())
   {
     glyph = (unsigned int) m_glyphWidths.GetCount() - 1;
