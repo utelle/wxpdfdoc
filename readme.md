@@ -38,18 +38,13 @@ on the FPDF web site are incorporated into wxPdfDocument.
 
 ## Version information
 
-* 1.4.0 - *May 2026*
-  - Updated 3rd party libraries _zint_ and _woff2_
-  - Improved documentation
-  - Changed default encryption to AES-256 instead of RC4
-  - Applied various code improvements
-  - Added `wxPdfGraphicsContext` implementation (and sample application)
-  - Added support for granular font weights (Thin to ExtraHeavy)
-  - Added linear and radial shading patterns for drawing and filling
-  - Added font style and weight attributes to font description
-  - Fixed issue where bold fonts were not correctly selected when using `wxFont` with `wxFONTWEIGHT_BOLD`
-  - Fixed various compile time warnings
-  - Fixed several long-standing bugs
+* 1.5.0 - *December 2026*
+  - Added export of any `wxListCtrl` directly to PDF via `wxPdfDocument::AddList()` or `wxPdfDC::DrawList()`
+  - Added export of any `wxGrid` directly to PDF via `wxPdfDocument::AddGrid()` or `wxPdfDC::DrawGrid()`
+  - Added linear and concentric gradient fills to `wxPdfDC`
+  - Added VC++ 2026 build support
+  - Fixed crash on subsetting large CFF fonts (issue #142)
+  - Hardened font subsetting and PDF import against malformed fonts and PDF files
 
 For further version information please consult the [CHANGELOG](CHANGELOG.md).
  

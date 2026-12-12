@@ -70,11 +70,17 @@ Or you can send a mail to the author
 
 <dl>
 
-<dt><b>1.4.1</b> - <i>June 2026</i></dt>
+<dt><b>1.5.0</b> - <i>December 2026</i></dt>
 <dd>
 Changes:<br>
 - Added export of any `wxListCtrl` directly to PDF via `wxPdfDocument::AddList()` or `wxPdfDC::DrawList()` (contributed by Blake Madden)
+- Added export of any `wxGrid` directly to PDF via `wxPdfDocument::AddGrid()` or `wxPdfDC::DrawGrid()` (contributed by Blake Madden)
+- Added linear and concentric gradient fills to wxPdfDC (contributed by Blake Madden)
 - Added VC++ 2026 build support
+- Updated Unicode data of the showfont utility
+- Fixed crash on subsetting large CFF fonts (issue #142)
+- Fixed PNG predictor decoding of imported PDF streams
+- Hardened font subsetting and PDF import against malformed fonts and PDF files (reported by the Deus Rex research team)
 
 </dd>
 
@@ -140,6 +146,20 @@ For detailed license information \see files pdfencrypt.cpp and pdfrijndael.h.
 /** \page history Version history
 
 <dl>
+
+<dt><b>1.5.0</b> - <i>December 2026</i></dt>
+<dd>
+Changes:<br>
+- Added export of any `wxListCtrl` directly to PDF via `wxPdfDocument::AddList()` or `wxPdfDC::DrawList()` (contributed by Blake Madden)
+- Added export of any `wxGrid` directly to PDF via `wxPdfDocument::AddGrid()` or `wxPdfDC::DrawGrid()` (contributed by Blake Madden)
+- Added linear and concentric gradient fills to wxPdfDC (contributed by Blake Madden)
+- Added VC++ 2026 build support
+- Updated Unicode data of the showfont utility
+- Fixed crash on subsetting large CFF fonts (issue #142)
+- Fixed PNG predictor decoding of imported PDF streams
+- Hardened font subsetting and PDF import against malformed fonts and PDF files (reported by the Deus Rex research team)
+
+</dd>
 
 <dt><b>1.4.0</b> - <i>May 2026</i></dt>
 <dd>

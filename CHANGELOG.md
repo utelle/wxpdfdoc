@@ -7,12 +7,32 @@ and from version 0.9.0 onwards this project adheres to [Semantic Versioning](htt
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-12
+
 ### Added
 
-- Added export of any `wxListCtrl` directly to PDF via `wxPdfDocument::AddList()` or `wxPdfDC::DrawList()`
+- Added export of any `wxListCtrl` directly to PDF via `wxPdfDocument::AddList()` or `wxPdfDC::DrawList()`, with options for row/column ranges and header inclusion
 - Added export of any `wxGrid` directly to PDF via `wxPdfDocument::AddGrid()` or `wxPdfDC::DrawGrid()`
 - Added `SetPageBreakHandler()` to `wxPdfListCtrlOptions` and `wxPdfGridOptions`, so that users can draw custom headers and footers on every page of an exported table
+- Added samples for the `wxListCtrl` and `wxGrid` exporters (also to the autoconf build)
+- Added linear gradient fill (`GradientFillLinear`) and concentric gradient fill (`GradientFillConcentric`) to `wxPdfDC`
 - Added VC++ 2026 build support
+
+### Changed
+
+- Updated Unicode data of the _showfont_ utility (Unicode blocks and ranges)
+- Font style names in `MapFontStyle2String` and debug log messages are no longer translated
+- Hardened TrueType and CFF font subsetting against malformed fonts (glyph ids outside the font, invalid `loca` and FDSelect tables, `unitsPerEm` of 0). Reported by the Deus Rex research team
+- Hardened PDF import against malformed PDF files (invalid cross-reference tables and streams, cyclic `/Prev` chains, invalid or cyclic page trees, invalid object streams). Reported by the Deus Rex research team
+
+### Fixed
+
+- Fixed crash on subsetting large CFF fonts, e.g. Noto Sans CJK (issue #142)
+- Fixed handling of signed values in the PNG _Average_ predictor when decoding streams of imported PDF documents
+- Fixed potential memory leaks of graphic states in `wxPdfDocument`, if `RestoreGraphicState()` or `EndPage()` was not called
+- Fixed alpha value not being reset after gradient fills and before drawing bitmaps in `wxPdfDC`
+- Fixed leading separator in `MapFontStyle2String`
+- Fixed missing files for doxygen and in the autoconf build
 
 ## [1.4.0] - 2026-05-20
 
@@ -557,7 +577,8 @@ First public release
 
 - Planning and basic PDF features implemented
 
-[Unreleased]: ../../compare/v1.4.0...HEAD
+[Unreleased]: ../../compare/v1.5.0...HEAD
+[1.5.0]: ../../compare/v1.4.0...v1.5.0
 [1.4.0]: ../../compare/v1.3.1...v1.4.0
 [1.3.1]: ../../compare/v1.3.0...v1.3.1
 [1.3.0]: ../../compare/v1.2.1...v1.3.0
