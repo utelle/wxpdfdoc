@@ -582,12 +582,20 @@ wxPdfFontDataOpenTypeUnicode::WriteFontData(wxOutputStream* fontData, wxPdfSorte
       }
 
       // Write font subset data
-      wxZlibOutputStream zFontData(*fontData);
-      wxMemoryInputStream tmp(*subsetStream);
-      fontSize1 = tmp.GetSize();
-      zFontData.Write(tmp);
-      zFontData.Close();
-      delete subsetStream;
+      if (subsetStream != NULL)
+      {
+        wxZlibOutputStream zFontData(*fontData);
+        wxMemoryInputStream tmp(*subsetStream);
+        fontSize1 = tmp.GetSize();
+        zFontData.Write(tmp);
+        zFontData.Close();
+        delete subsetStream;
+      }
+      else
+      {
+        wxLogError(wxString(wxS("WriteFontData: ")) +
+                   wxString::Format(_("Font subset for '%s' could not be created."), m_name.c_str()));
+      }
     }
     else
     {
