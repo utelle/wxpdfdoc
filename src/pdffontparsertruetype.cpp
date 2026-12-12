@@ -1680,7 +1680,7 @@ wxPdfFontParserTrueType::ReadFormat4()
       else
       {
         int idx = k + idRO[k] / 2 - segCount + j - startCount[k];
-        if (idx >= glyphIdCount)
+        if (idx < 0 || idx >= glyphIdCount)
           continue;
         glyph = (glyphId[idx] + idDelta[k]) & 0xFFFF;
       }

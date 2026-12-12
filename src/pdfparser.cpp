@@ -31,6 +31,7 @@
 #include "wx/pdfparser.h"
 #include "wx/pdftemplate.h"
 
+#include <climits>
 #include <wx/arrimpl.cpp>
 WX_DEFINE_OBJARRAY(wxPdfXRef);
 
@@ -49,6 +50,11 @@ void
 wxPdfParser::ReserveXRef(size_t count)
 {
   size_t currentCount = m_xref.GetCount();
+  if (count > (size_t) INT_MAX)
+  {
+    // a negative int converted to size_t, or an absurd size
+    return;
+  }
   if (count > currentCount)
   {
     m_xref.Add(wxPdfXRefEntry(), count-currentCount);
@@ -808,7 +814,14 @@ wxPdfParser::ParseXRefSection()
                  wxString(_("Number of entries in this xref subsection not found.")));
       return NULL;
     }
-    end = m_tokens->GetIntValue() + start;
+    int count = m_tokens->GetIntValue();
+    if (start < 0 || count < 0 || start > INT_MAX - count)
+    {
+      wxLogError(wxString(wxS("wxPdfParser::ParseXRefSection: ")) +
+                 wxString(_("Invalid object number range in this xref subsection.")));
+      return NULL;
+    }
+    end = count + start;
     if (start == 1)
     { // fix incorrect start number
       int back = m_tokens->Tell();
@@ -963,6 +976,11 @@ wxPdfParser::ParseXRefStream(int ptr, bool setTrailer)
   {
     int start = ((wxPdfNumber*) (index->Get(idx)))->GetInt();
     int length = ((wxPdfNumber*) (index->Get(idx + 1)))->GetInt();
+    if (start < 0 || length < 0 || start > INT_MAX - length)
+    {
+      // invalid subsection: negative first object number or count, or start+length overflows
+      continue;
+    }
     ReserveXRef(start+length);
     while (length-- > 0)
     {
@@ -1257,6 +1275,10 @@ wxPdfParser::ParseDirectObject(int k)
     else
     {
       objStreamIndex = m_xref[k].m_gen_ref;
+      if (objStreamIndex < 0 || (size_t) objStreamIndex >= m_xref.GetCount())
+      {
+        return NULL;
+      }
       pos = m_xref[objStreamIndex].m_ofs_idx;
     }
   }

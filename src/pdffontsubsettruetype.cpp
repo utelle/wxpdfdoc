@@ -182,6 +182,11 @@ void
 wxPdfFontSubsetTrueType::FindGlyphComponents(int glyph)
 {
 
+  if (glyph < 0 || (size_t) glyph + 1 >= m_locaTableSize)
+  {
+    // glyph id outside the 'loca' table
+    return;
+  }
   int glyphOffset = m_locaTable[glyph];
   if (glyphOffset == m_locaTable[glyph + 1])
   {
@@ -238,7 +243,15 @@ wxPdfFontSubsetTrueType::CreateNewTables()
   for (k = 0; k < usedGlyphCount; k++)
   {
     int glyph = (*m_usedGlyphs)[k];
-    m_newGlyfTableSize += m_locaTable[glyph + 1] - m_locaTable[glyph];
+    if (glyph < 0 || (size_t) glyph + 1 >= m_locaTableSize)
+    {
+      continue;
+    }
+    int glyphLength = m_locaTable[glyph + 1] - m_locaTable[glyph];
+    if (glyphLength > 0)
+    {
+      m_newGlyfTableSize += glyphLength;
+    }
   }
   m_newGlyfTableRealSize = m_newGlyfTableSize;
   m_newGlyfTableSize =  (m_newGlyfTableSize + 3) & (~3);
@@ -262,7 +275,7 @@ wxPdfFontSubsetTrueType::CreateNewTables()
       glyphIndex++;
       m_newLocaTable[k] = newGlyphOffset;
       int glyphOffset = m_locaTable[k];
-      int glyphLength = m_locaTable[k + 1] - glyphOffset;
+      int glyphLength = (k + 1 < m_locaTableSize) ? m_locaTable[k + 1] - glyphOffset : 0;
       if (glyphLength > 0)
       {
         m_inFont->SeekI(m_glyfTableOffset + glyphOffset);
