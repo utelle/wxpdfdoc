@@ -10,5 +10,6 @@ var classwx_pdf_link =
     [ "GetPosition", "classwx_pdf_link.html#a169b9d1c4231ebcfca75e5b149d7e1b2", null ],
     [ "IsLinkRef", "classwx_pdf_link.html#a3b372c8695105eaec51ea70edb4f9421", null ],
     [ "IsValid", "classwx_pdf_link.html#a019966950ad95d31df96d034141c0e0c", null ],
+    [ "operator=", "classwx_pdf_link.html#a0e1416a7ad792bae117afe8afd3f05d3", null ],
     [ "SetLink", "classwx_pdf_link.html#a57474ff219b1ecef9acf918d970df72d", null ]
 ];

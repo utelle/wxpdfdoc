@@ -81,6 +81,7 @@ var hierarchy =
     [ "wxPdfLink", "classwx_pdf_link.html", [
       [ "wxPdfPageLink", "classwx_pdf_page_link.html", null ]
     ] ],
+    [ "wxPdfListCtrlOptions", "classwx_pdf_list_ctrl_options.html", null ],
     [ "wxPdfLzwDecoder", "classwx_pdf_lzw_decoder.html", null ],
     [ "wxPdfObject", "classwx_pdf_object.html", [
       [ "wxPdfArray", "classwx_pdf_array.html", null ],

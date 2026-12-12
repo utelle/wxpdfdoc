@@ -59,6 +59,7 @@ var annotated_dup =
     [ "wxPdfLayerMembership", "classwx_pdf_layer_membership.html", "classwx_pdf_layer_membership" ],
     [ "wxPdfLineStyle", "classwx_pdf_line_style.html", "classwx_pdf_line_style" ],
     [ "wxPdfLink", "classwx_pdf_link.html", "classwx_pdf_link" ],
+    [ "wxPdfListCtrlOptions", "classwx_pdf_list_ctrl_options.html", "classwx_pdf_list_ctrl_options" ],
     [ "wxPdfLiteral", "classwx_pdf_literal.html", "classwx_pdf_literal" ],
     [ "wxPdfLzwDecoder", "classwx_pdf_lzw_decoder.html", "classwx_pdf_lzw_decoder" ],
     [ "wxPdfMidAxialGradient", "classwx_pdf_mid_axial_gradient.html", "classwx_pdf_mid_axial_gradient" ],

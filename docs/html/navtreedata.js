@@ -114,12 +114,12 @@ var NAVTREEINDEX =
 "classwx_pdf_font_data.html#addd6691f9516b6e4a78225d373ef5c84",
 "classwx_pdf_font_extended.html#af6c16a1ae704d00eda8a43a2e786871c",
 "classwx_pdf_image.html#af7ef8722e230aa23432313b5e2e5ffea",
-"classwx_pdf_parser.html#aadf750f76489fe30f55ba950364a93cc",
-"classwx_pdf_push_button.html#a40f4ce1c3c53bf81fca993dbe9f0fa85",
-"functions_func.html",
-"namespacewx_pdf_barcode.html#afff100d44cbab54155b8e89156444ed5",
-"pdfparser_8h.html#a452e313d21aa8088981fc1fc1470d83c",
-"struct__wx_pdf_cjk_font_desc.html#ad062c9f56ab6faf1f111ab2a835ed525"
+"classwx_pdf_page_setup_dialog.html#ab40b823c793216060ac68f149a5e963f",
+"classwx_pdf_print_preview.html#a5aae122ce899cee2a8597bec2a3e1047",
+"classwx_pdf_utility.html#a790a9b087954febed0980012d206f658",
+"namespacewx_pdf_barcode.html#a2c9cd28701f1a240978059dd01c3e57b",
+"pdflayer_8h.html#a956698e222dbe334130df57faa0ad747",
+"pdfrijndael_8h.html#a34203552492ece577af0130f4bc3afe5"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';
