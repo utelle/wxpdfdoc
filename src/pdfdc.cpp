@@ -1110,11 +1110,14 @@ wxPdfDCImpl::DoDrawBitmap(const wxBitmap& bitmap, wxCoord x, wxCoord y, bool use
   {
     image.SetMask(false);
   }
-  wxCoord w = image.GetWidth();
-  wxCoord h = image.GetHeight();
 
-  const double ww = ScaleLogicalToPdfXRel(w);
-  const double hh = ScaleLogicalToPdfYRel(h);
+  // Use the logical size, as on screen, which takes the scale factor of the bitmap into account
+  // (GetScaledWidth() is the name that wxWidgets versions before 3.1.6 know as well)
+  const double w = bitmap.GetScaledWidth();
+  const double h = bitmap.GetScaledHeight();
+
+  const double ww = ScaleLogicalToPdfXRel(1) * w;
+  const double hh = ScaleLogicalToPdfYRel(1) * h;
 
   const double xx = ScaleLogicalToPdfX(x);
   const double yy = ScaleLogicalToPdfY(y);
@@ -1128,7 +1131,7 @@ wxPdfDCImpl::DoDrawBitmap(const wxBitmap& bitmap, wxCoord x, wxCoord y, bool use
     wxBrush saveBrush = m_brush;
     SetPen(*wxTRANSPARENT_PEN);
     SetBrush(m_textBackgroundColour);
-    DoDrawRectangle(x, y, w, h);
+    DoDrawRectangle(x, y, wxRound(w), wxRound(h));
     SetBrush(m_textForegroundColour);
     // images carry their own transparency
     m_pdfDocument->SetAlpha(1.0, 1.0);

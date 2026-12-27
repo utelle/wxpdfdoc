@@ -7,6 +7,10 @@ and from version 0.9.0 onwards this project adheres to [Semantic Versioning](htt
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed size of bitmaps with a scale factor other than 1 in `wxPdfDC` (`wxBitmap::GetScaleFactor()` was ignored)
+
 ## [1.5.0] - 2026-12-12
 
 ### Added
