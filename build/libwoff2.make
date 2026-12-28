@@ -171,8 +171,10 @@ GENERATED += $(OBJDIR)/decode.o
 GENERATED += $(OBJDIR)/dictionary.o
 GENERATED += $(OBJDIR)/huffman.o
 GENERATED += $(OBJDIR)/platform.o
+GENERATED += $(OBJDIR)/prefix.o
 GENERATED += $(OBJDIR)/shared_dictionary.o
 GENERATED += $(OBJDIR)/state.o
+GENERATED += $(OBJDIR)/static_init.o
 GENERATED += $(OBJDIR)/table_tags.o
 GENERATED += $(OBJDIR)/transform.o
 GENERATED += $(OBJDIR)/variable_length.o
@@ -186,8 +188,10 @@ OBJECTS += $(OBJDIR)/decode.o
 OBJECTS += $(OBJDIR)/dictionary.o
 OBJECTS += $(OBJDIR)/huffman.o
 OBJECTS += $(OBJDIR)/platform.o
+OBJECTS += $(OBJDIR)/prefix.o
 OBJECTS += $(OBJDIR)/shared_dictionary.o
 OBJECTS += $(OBJDIR)/state.o
+OBJECTS += $(OBJDIR)/static_init.o
 OBJECTS += $(OBJDIR)/table_tags.o
 OBJECTS += $(OBJDIR)/transform.o
 OBJECTS += $(OBJDIR)/variable_length.o
@@ -278,10 +282,16 @@ $(OBJDIR)/huffman.o: ../thirdparty/woff2/brotli/dec/huffman.c
 $(OBJDIR)/platform.o: ../thirdparty/woff2/brotli/common/platform.c
 	@echo "$(notdir $<)"
 	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
+$(OBJDIR)/prefix.o: ../thirdparty/woff2/brotli/dec/prefix.c
+	@echo "$(notdir $<)"
+	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/shared_dictionary.o: ../thirdparty/woff2/brotli/common/shared_dictionary.c
 	@echo "$(notdir $<)"
 	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/state.o: ../thirdparty/woff2/brotli/dec/state.c
+	@echo "$(notdir $<)"
+	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
+$(OBJDIR)/static_init.o: ../thirdparty/woff2/brotli/dec/static_init.c
 	@echo "$(notdir $<)"
 	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/table_tags.o: ../thirdparty/woff2/src/table_tags.cc

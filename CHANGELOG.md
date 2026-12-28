@@ -10,6 +10,7 @@ and from version 0.9.0 onwards this project adheres to [Semantic Versioning](htt
 ### Changed
 
 - Images drawn repeatedly via `wxPdfDC` or `wxPdfGraphicsContext` are embedded only once
+- Updated the bundled _Brotli_ library to version 1.2.1 (fixes CVE-2026-111497, an out-of-bounds write in the decoder, which could be triggered by crafted WOFF2 fonts)
 
 ### Fixed
 

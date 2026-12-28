@@ -141,7 +141,9 @@ WOFF_SRCS += \
   thirdparty/woff2/brotli/dec/bit_reader.c \
   thirdparty/woff2/brotli/dec/decode.c \
   thirdparty/woff2/brotli/dec/huffman.c \
+  thirdparty/woff2/brotli/dec/prefix.c \
   thirdparty/woff2/brotli/dec/state.c \
+  thirdparty/woff2/brotli/dec/static_init.c \
   thirdparty/woff2/brotli/common/constants.c \
   thirdparty/woff2/brotli/common/context.c \
   thirdparty/woff2/brotli/common/dictionary.c \
@@ -159,12 +161,16 @@ WOFF_HDRS += \
   thirdparty/woff2/brotli/dec/bit_reader.h \
   thirdparty/woff2/brotli/dec/huffman.h \
   thirdparty/woff2/brotli/dec/prefix.h \
+  thirdparty/woff2/brotli/dec/prefix_inc.h \
   thirdparty/woff2/brotli/dec/state.h \
+  thirdparty/woff2/brotli/dec/static_init.h \
   thirdparty/woff2/brotli/common/constants.h \
   thirdparty/woff2/brotli/common/context.h \
   thirdparty/woff2/brotli/common/dictionary.h \
+  thirdparty/woff2/brotli/common/dictionary_inc.h \
   thirdparty/woff2/brotli/common/platform.h \
   thirdparty/woff2/brotli/common/shared_dictionary_internal.h \
+  thirdparty/woff2/brotli/common/static_init.h \
   thirdparty/woff2/brotli/common/transform.h \
   thirdparty/woff2/brotli/common/version.h
 WOFF_CFLAGS += \

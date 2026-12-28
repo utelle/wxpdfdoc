@@ -18,10 +18,16 @@
     <ClInclude Include="..\thirdparty\woff2\brotli\common\dictionary.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\thirdparty\woff2\brotli\common\dictionary_inc.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\thirdparty\woff2\brotli\common\platform.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\thirdparty\woff2\brotli\common\shared_dictionary_internal.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\thirdparty\woff2\brotli\common\static_init.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\thirdparty\woff2\brotli\common\transform.h">
@@ -39,7 +45,13 @@
     <ClInclude Include="..\thirdparty\woff2\brotli\dec\prefix.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\thirdparty\woff2\brotli\dec\prefix_inc.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\thirdparty\woff2\brotli\dec\state.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\thirdparty\woff2\brotli\dec\static_init.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\thirdparty\woff2\src\buffer.h">
@@ -92,7 +104,13 @@
     <ClCompile Include="..\thirdparty\woff2\brotli\dec\huffman.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\thirdparty\woff2\brotli\dec\prefix.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\thirdparty\woff2\brotli\dec\state.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\thirdparty\woff2\brotli\dec\static_init.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\thirdparty\woff2\src\table_tags.cc">
