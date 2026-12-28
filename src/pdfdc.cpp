@@ -1122,8 +1122,8 @@ wxPdfDCImpl::DoDrawBitmap(const wxBitmap& bitmap, wxCoord x, wxCoord y, bool use
   const double xx = ScaleLogicalToPdfX(x);
   const double yy = ScaleLogicalToPdfY(y);
 
-  int imageCount = IncreaseImageCounter();
-  wxString imgName = wxString::Format(wxS("pdfdcimg%d"), imageCount);
+  // Named by its content, an image that is drawn repeatedly is embedded only once
+  const wxString imgName = wxPdfUtility::GetImageName(image, m_jpegFormat, m_jpegQuality);
 
   if (bitmap.GetDepth() == 1)
   {

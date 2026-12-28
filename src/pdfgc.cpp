@@ -1567,7 +1567,6 @@ wxPdfGraphicsContext::Init()
   m_templateMode = false;
   m_ppi = 72;
   m_pdfDocument = NULL;
-  m_imageCount = 0;
   m_lineAlpha = 1.0;
   m_fillAlpha = 1.0;
   m_clipCount = 0;
@@ -2228,9 +2227,9 @@ wxPdfGraphicsContext::DrawBitmap(const wxGraphicsBitmap& bmp, wxDouble x, wxDoub
   const wxImage& image = data->GetImage();
   if (!image.IsOk()) return;
 
-  // Each embedded image needs a unique name; m_imageCount provides the
-  // monotonic suffix the same way wxPdfDCImpl::DoDrawBitmap does.
-  const wxString imgName = wxString::Format(wxT("pdfgcimg%d"), ++m_imageCount);
+  // Named by its content, an image that is drawn repeatedly is embedded only once,
+  // and contexts for the same document don't mix up their images.
+  const wxString imgName = wxPdfUtility::GetImageName(image);
   m_pdfDocument->Image(imgName, image, x, y, w, h, wxPdfLink(-1), 0);
 }
 
