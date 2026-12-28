@@ -25,6 +25,8 @@
 
 #include "wx/pdfutility.h"
 
+#include "crypto/sha256.h"
+
 bool wxPdfUtility::ms_seeded = false;
 int  wxPdfUtility::ms_s1     = 0;
 int  wxPdfUtility::ms_s2     = 0;
@@ -468,4 +470,47 @@ wxPdfUtility::MapFontStyle2String(int fontStyle)
     styleString = wxS("Regular");
   }
   return styleString;
+}
+
+wxString
+wxPdfUtility::GetImageName(const wxImage& image, bool jpegFormat, int jpegQuality)
+{
+  using namespace wxpdfdoc::crypto;
+  const int width = image.GetWidth();
+  const int height = image.GetHeight();
+  // Everything besides the pixels that makes a difference for the embedded image
+  wxString name = wxString::Format(wxS("img%dx%d"), width, height);
+  if (image.HasAlpha())
+  {
+    name += wxS("a");
+  }
+  if (image.HasMask())
+  {
+    name += wxString::Format(wxS("m%02x%02x%02x"),
+                             image.GetMaskRed(), image.GetMaskGreen(), image.GetMaskBlue());
+  }
+  if (jpegFormat)
+  {
+    name += wxString::Format(wxS("j%d"), jpegQuality);
+  }
+  name += wxS("-");
+
+  sha256_state state;
+  sha_init(state);
+  for (int row = 0; row < height; ++row)
+  {
+    const size_t offset = static_cast<size_t>(row) * width;
+    sha_process(state, image.GetData() + 3 * offset, 3 * width);
+    if (image.HasAlpha())
+    {
+      sha_process(state, image.GetAlpha() + offset, width);
+    }
+  }
+  unsigned char hash[32];
+  sha_done(state, hash);
+  for (size_t j = 0; j < sizeof(hash); ++j)
+  {
+    name += wxString::Format(wxS("%02x"), hash[j]);
+  }
+  return name;
 }

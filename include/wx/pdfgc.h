@@ -439,7 +439,6 @@ private:
   double         m_ppi;
   double         m_ppiPdfFont;
   wxPdfDocument* m_pdfDocument;
-  int            m_imageCount;
   wxPrintData    m_printData;
   int            m_mappingModeStyle;
 

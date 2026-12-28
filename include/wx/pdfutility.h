@@ -14,6 +14,7 @@
 
 // wxWidgets headers
 #include <wx/font.h>
+#include <wx/image.h>
 #include <wx/string.h>
 
 // wxPdfDocument headers
@@ -143,6 +144,18 @@ public:
   * \return the font styles in string representation
   */
   static wxString MapFontStyle2String(int fontStyle);
+
+  /// Get a name for an image that identifies its content
+  /**
+  * Images with the same pixels, transparency and format get the same name,
+  * so that wxPdfDocument::Image() embeds them only once.
+  *
+  * \param image the image
+  * \param jpegFormat flag whether the image will be embedded as JPEG (true) or PNG (false)
+  * \param jpegQuality quality in case of JPEG format
+  * \return the name of the image
+  */
+  static wxString GetImageName(const wxImage& image, bool jpegFormat = false, int jpegQuality = 75);
 
 private:
   static bool ms_seeded;  ///< flag whether random number generator is seeded

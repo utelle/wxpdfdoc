@@ -7,8 +7,13 @@ and from version 0.9.0 onwards this project adheres to [Semantic Versioning](htt
 
 ## [Unreleased]
 
+### Changed
+
+- Images drawn repeatedly via `wxPdfDC` or `wxPdfGraphicsContext` are embedded only once
+
 ### Fixed
 
+- Fixed wrong images being drawn, if several instances of `wxPdfGraphicsContext` were used for the same document
 - Fixed size of bitmaps with a scale factor other than 1 in `wxPdfDC` (`wxBitmap::GetScaleFactor()` was ignored)
 
 ## [1.5.0] - 2026-12-12
