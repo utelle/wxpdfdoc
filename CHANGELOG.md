@@ -15,6 +15,9 @@ and from version 0.9.0 onwards this project adheres to [Semantic Versioning](htt
 
 - Fixed wrong images being drawn, if several instances of `wxPdfGraphicsContext` were used for the same document
 - Fixed size of bitmaps with a scale factor other than 1 in `wxPdfDC` (`wxBitmap::GetScaleFactor()` was ignored)
+- Fixed size of icons with a scale factor other than 1 in the export of `wxListCtrl` and `wxGrid`
+- Fixed brushes with a bitmap (`wxBRUSHSTYLE_STIPPLE`) in `wxPdfDC`, which were rejected with the message "Invalid pattern style"
+- Fixed `wxPdfDC` ignoring a new brush if it had the same colour as the previous one, but another style or bitmap
 
 ## [1.5.0] - 2026-12-12
 

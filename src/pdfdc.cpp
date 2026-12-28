@@ -1615,8 +1615,9 @@ wxPdfDCImpl::MustSetCurrentBrush(const wxBrush& currentBrush) const
     return true;
   }
 
-  // Current pen has to be set for PDF if not identical to pen in use for PDF
-  return (m_pdfBrush.GetColour() != currentBrush.GetColour());
+  // Current brush has to be set for PDF if not identical to brush in use for PDF.
+  // The colours do not suffice: all brushes with a bitmap have the same one.
+  return (m_pdfBrush != currentBrush);
 }
 
 void
@@ -1787,8 +1788,13 @@ wxPdfDCImpl::SetupBrush(bool force)
         if (imagePattern.Ok())
         {
           imagePattern.SetMask(false);
-          wxString patternName = pdfPatternName + wxString::Format(wxS("#%d"), IncreaseImageCounter());
-          m_pdfDocument->AddPattern(patternName, pdfPatternStyle, ScaleLogicalToPdfXRel(imagePattern.GetWidth()), ScaleLogicalToPdfYRel(imagePattern.GetHeight()), brushColour);
+          // Unlike DrawBitmap(), wxWidgets ignores the scale factor of the bitmap here (GTK and macOS)
+          const double patternWidth = ScaleLogicalToPdfXRel(imagePattern.GetWidth());
+          const double patternHeight = ScaleLogicalToPdfYRel(imagePattern.GetHeight());
+          // Named by its content and size, a pattern that is used repeatedly is embedded only once
+          const wxString patternName = pdfPatternName + wxString::Format(wxS("#%.4fx%.4f-"), patternWidth, patternHeight) +
+                                       wxPdfUtility::GetImageName(imagePattern);
+          m_pdfDocument->AddPattern(patternName, imagePattern, patternWidth, patternHeight);
           m_pdfDocument->SetFillPattern(patternName);
         }
         else
@@ -1816,7 +1822,8 @@ wxPdfDCImpl::SetupAlpha()
   const wxPen& curPen = GetPen();
   const wxBrush& curBrush = GetBrush();
   double lineAlpha = (curPen.IsOk()   && curPen.IsNonTransparent())   ? (double) curPen.GetColour().Alpha()   / 255.0 : 1.0;
-  double fillAlpha = (curBrush.IsOk() && curBrush.IsNonTransparent()) ? (double) curBrush.GetColour().Alpha() / 255.0 : 1.0;
+  // Brushes with a bitmap have no colour, at least on Windows; its alpha value would be 0
+  double fillAlpha = (curBrush.IsOk() && curBrush.IsNonTransparent() && curBrush.GetColour().IsOk()) ? (double) curBrush.GetColour().Alpha() / 255.0 : 1.0;
   m_pdfDocument->SetAlpha(lineAlpha, fillAlpha);
 }
 

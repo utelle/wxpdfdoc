@@ -431,12 +431,12 @@ public:
                 wxBitmap bmp = imgList->GetBitmap(info.GetImage());
                 if (bmp.IsOk())
                 {
-                  // bmp.GetWidth/Height() are already in device pixels; convert to
-                  // document user units via DPI and the document's scale factor
+                  // Convert the logical size of the bitmap, which takes its scale factor into
+                  // account, to document user units via DPI and the document's scale factor
                   double dpi = m_dc ? static_cast<double>(m_dc->GetResolution()) : 96.0;
                   double docScale = 72.0 / (dpi * m_doc->GetScaleFactor());
-                  double imgW = bmp.GetWidth()  * docScale;
-                  double imgH = bmp.GetHeight() * docScale;
+                  double imgW = bmp.GetScaledWidth()  * docScale;
+                  double imgH = bmp.GetScaledHeight() * docScale;
                   double scale = (rowHeight * 0.8) / imgH;
                   if (scale < 1.0) { imgW *= scale; imgH *= scale; }
 

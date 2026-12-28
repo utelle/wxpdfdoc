@@ -277,8 +277,9 @@ public:
     const auto DrawIcon = [&](const wxBitmap& bmp, double cellX, double cellY,
                               const wxString& imgName) {
       if (!bmp.IsOk()) return;
-      double imgW = bmp.GetWidth()  * pxToDoc;
-      double imgH = bmp.GetHeight() * pxToDoc;
+      // The logical size takes the scale factor of the bitmap into account
+      double imgW = bmp.GetScaledWidth()  * pxToDoc;
+      double imgH = bmp.GetScaledHeight() * pxToDoc;
       double scale = (rowHeight * 0.8) / imgH;
       if (scale < 1.0) { imgW *= scale; imgH *= scale; }
       double iconX = cellX + 1.0 / m_doc->GetScaleFactor();
