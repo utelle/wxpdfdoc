@@ -38,13 +38,14 @@ on the FPDF web site are incorporated into wxPdfDocument.
 
 ## Version information
 
-* 1.5.0 - *December 2026*
-  - Added export of any `wxListCtrl` directly to PDF via `wxPdfDocument::AddList()` or `wxPdfDC::DrawList()`
-  - Added export of any `wxGrid` directly to PDF via `wxPdfDocument::AddGrid()` or `wxPdfDC::DrawGrid()`
-  - Added linear and concentric gradient fills to `wxPdfDC`
-  - Added VC++ 2026 build support
-  - Fixed crash on subsetting large CFF fonts (issue #142)
-  - Hardened font subsetting and PDF import against malformed fonts and PDF files
+* 1.5.1 - *December 2026*
+  - Images drawn repeatedly via `wxPdfDC` or `wxPdfGraphicsContext` are embedded only once
+  - Updated the bundled _Brotli_ library to version 1.2.1 (fixes CVE-2026-111497, an out-of-bounds write in the decoder, which could be triggered by crafted WOFF2 fonts)
+  - Fixed wrong images being drawn, if several instances of `wxPdfGraphicsContext` were used for the same document
+  - Fixed size of bitmaps with a scale factor other than 1 in `wxPdfDC` (`wxBitmap::GetScaleFactor()` was ignored)
+  - Fixed size of icons with a scale factor other than 1 in the export of `wxListCtrl` and `wxGrid`
+  - Fixed brushes with a bitmap (`wxBRUSHSTYLE_STIPPLE`) in `wxPdfDC`, which were rejected with the message "Invalid pattern style"
+  - Fixed `wxPdfDC` ignoring a new brush if it had the same colour as the previous one, but another style or bitmap
 
 For further version information please consult the [CHANGELOG](CHANGELOG.md).
  
