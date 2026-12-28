@@ -62,7 +62,7 @@
   <td id="projectlogo"><img alt="Logo" src="wxpdfdoc-small.jpg"/></td>
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">wxPdfDocument
-   &#160;<span id="projectnumber">1.5.0</span>
+   &#160;<span id="projectnumber">1.5.1</span>
    </div>
    <div id="projectbrief">Library for generating PDF documents from wxWidgets applications</div>
   </td>
@@ -158,6 +158,19 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('history.html',
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><dl>
+<dt><b>1.5.1</b> - <em>December 2026</em> </dt>
+<dd><p class="startdd">Changes:<br  />
+</p><ul>
+<li>Images drawn repeatedly via <span class="tt"><a class="el" href="classwx_pdf_d_c.html" title="Class representing a PDF drawing context.">wxPdfDC</a></span> or <span class="tt">wxPdfGraphicsContext</span> are embedded only once</li>
+<li>Fixed wrong images being drawn, if several instances of <span class="tt">wxPdfGraphicsContext</span> were used for the same document</li>
+<li>Fixed size of bitmaps with a scale factor other than 1 in <span class="tt"><a class="el" href="classwx_pdf_d_c.html" title="Class representing a PDF drawing context.">wxPdfDC</a></span> (<span class="tt">wxBitmap::GetScaleFactor()</span> was ignored)</li>
+<li>Fixed size of icons with a scale factor other than 1 in the export of <span class="tt">wxListCtrl</span> and <span class="tt">wxGrid</span></li>
+<li>Fixed brushes with a bitmap (<span class="tt">wxBRUSHSTYLE_STIPPLE</span>) in <span class="tt"><a class="el" href="classwx_pdf_d_c.html" title="Class representing a PDF drawing context.">wxPdfDC</a></span>, which were rejected with the message "Invalid pattern style"</li>
+<li>Fixed <span class="tt"><a class="el" href="classwx_pdf_d_c.html" title="Class representing a PDF drawing context.">wxPdfDC</a></span> ignoring a new brush if it had the same colour as the previous one, but another style or bitmap</li>
+</ul>
+<p class="interdd"></p>
+<p class="enddd"></p>
+</dd>
 <dt><b>1.5.0</b> - <em>December 2026</em> </dt>
 <dd><p class="startdd">Changes:<br  />
 </p><ul>

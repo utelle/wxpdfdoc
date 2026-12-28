@@ -117,9 +117,9 @@ var NAVTREEINDEX =
 "classwx_pdf_page_setup_dialog.html#ab40b823c793216060ac68f149a5e963f",
 "classwx_pdf_print_preview.html#a5aae122ce899cee2a8597bec2a3e1047",
 "classwx_pdf_utility.html#a790a9b087954febed0980012d206f658",
-"namespacewx_pdf_barcode.html#a2c9cd28701f1a240978059dd01c3e57b",
-"pdflayer_8h.html#a956698e222dbe334130df57faa0ad747",
-"pdfrijndael_8h.html#a34203552492ece577af0130f4bc3afe5"
+"namespacewx_pdf_barcode.html#a2abf2c5d1721606e1c32d9e24af5fc77",
+"pdflayer_8h.html#a483cdd72cf0bf1fe0e00327b915f3421",
+"pdfrijndael_8h.html#a128321a142c80b32c12bb3a36dbecfe8"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

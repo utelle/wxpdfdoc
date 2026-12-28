@@ -244,10 +244,10 @@ var NAVTREEINDEX8 =
 "classwx_pdf_tokenizer.html#adc2f1eb670be36d55ed47ecf8020ff5b":[11,0,96,7],
 "classwx_pdf_tokenizer.html#ae99d52cb3556cb3e4eaca535c16272ea":[11,0,96,9],
 "classwx_pdf_utility.html":[11,0,97],
-"classwx_pdf_utility.html#a1a1ec3683450cb921ce11137ebfd4de1":[11,0,97,16],
+"classwx_pdf_utility.html#a1a1ec3683450cb921ce11137ebfd4de1":[11,0,97,17],
 "classwx_pdf_utility.html#a1b5ed1b277b6ebe23cf9d482282e87cf":[11,0,97,2],
-"classwx_pdf_utility.html#a3797f35134dbf23f5588ed915a191e40":[11,0,97,9],
-"classwx_pdf_utility.html#a3c808cffefb4b169b1c8c0dc2537f949":[11,0,97,11],
-"classwx_pdf_utility.html#a4762708051ad71a29a969c232707a7e6":[11,0,97,7],
-"classwx_pdf_utility.html#a71580503fdffd35f7d2f282f058d88d0":[11,0,97,15]
+"classwx_pdf_utility.html#a3797f35134dbf23f5588ed915a191e40":[11,0,97,10],
+"classwx_pdf_utility.html#a3c808cffefb4b169b1c8c0dc2537f949":[11,0,97,12],
+"classwx_pdf_utility.html#a4762708051ad71a29a969c232707a7e6":[11,0,97,8],
+"classwx_pdf_utility.html#a71580503fdffd35f7d2f282f058d88d0":[11,0,97,16]
 };
