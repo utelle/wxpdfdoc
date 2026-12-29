@@ -49,3 +49,7 @@ jobs:
     - name: Installing
       run: |
         sudo make install
+    - name: Build library with CMake
+      run: |
+        cmake -S . -B build-cmake
+        cmake --build build-cmake --parallel

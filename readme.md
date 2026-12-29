@@ -13,6 +13,7 @@ on the FPDF web site are incorporated into wxPdfDocument.
 
 - [Key Features](#key-features)
 - [Installation](#install)
+- [Use in CMake projects](#cmakelib)
 - [CMake build of the samples](#cmakesample)
 - [Execution of sample applications](#execsamples)
 - [Acknowledgements](#acknowledge)
@@ -108,6 +109,28 @@ Type `../configure --help` for more info.
 
 The autoconf-based system also supports a `make install` target which builds the library and then copies the headers of the component to `/usr/local/include` and the lib to `/usr/local/lib` by default, you can use `pkg-config --cflags` and `--libs` to find the requires compilation and linking flags in general.
 
+## <a name="cmakelib"></a>Use in CMake projects
+
+The [`CMakeLists.txt`](CMakeLists.txt) in the root directory allows to embed **wxPdfDocument** into other [CMake](https://cmake.org/) projects (CMake 3.16 or later). It provides the target `wxpdfdoc::wxpdfdoc`, which includes the bundled third-party libraries and brings the include directories and the required wxWidgets libraries along. Use it with `FetchContent`:
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(
+    wxpdfdoc
+    GIT_REPOSITORY https://github.com/utelle/wxpdfdoc.git
+    GIT_TAG        main # or the tag of a release
+)
+FetchContent_MakeAvailable(wxpdfdoc)
+
+target_link_libraries(myapp PRIVATE wxpdfdoc::wxpdfdoc)
+```
+
+or, if the sources are part of your project, for example as a Git submodule, with `add_subdirectory(wxpdfdoc)` instead of the `FetchContent` commands.
+
+If your project adds wxWidgets with `FetchContent` or `add_subdirectory()` as well, or calls `find_package(wxWidgets)`, do so before adding **wxPdfDocument**. Otherwise an installed wxWidgets library is searched for.
+
+**wxPdfDocument** is built as a static library by default. Set the option `WXPDFDOC_BUILD_SHARED` (default: the value of `BUILD_SHARED_LIBS`) to `ON` to build a shared library.
+
 ## <a name="cmakesample"></a>CMake build of the samples
 
 For a quick, dependency-free way to build and run the samples on any platform, a standalone [CMake](https://cmake.org/) script is provided at [`samples/CMakeLists.txt`](samples/CMakeLists.txt). It downloads and statically builds wxWidgets via `FetchContent`, builds **wxPdfDocument**, and links the sample executables:
@@ -129,7 +152,7 @@ Or in Visual Studio: **File > Open > Folder...**, select the `samples/` folder, 
 
 Each executable is placed into its respective `samples/<name>/` folder so its relative data paths resolve at runtime.
 
-Beyond just running the sample, this script also serves as a reference for integrating **wxPdfDocument** into your own CMake project. It shows which source directories to include, which third-party libraries to link, and how to connect the wxWidgets dependency.
+Beyond just running the sample, this script also serves as an example for [using **wxPdfDocument** in your own CMake project](#cmakelib) together with a wxWidgets library built from source.
 
 ## <a name="execsamples"></a>Executing the sample applications
 

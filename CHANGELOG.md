@@ -7,6 +7,14 @@ and from version 0.9.0 onwards this project adheres to [Semantic Versioning](htt
 
 ## [Unreleased]
 
+### Added
+
+- Added `CMakeLists.txt` for the library, so that other CMake projects can embed it via `add_subdirectory()` or `FetchContent` and link the target `wxpdfdoc::wxpdfdoc`
+
+### Fixed
+
+- Fixed CMake build of the samples, which failed to link since the update of the bundled _Brotli_ library to version 1.2.1
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed
