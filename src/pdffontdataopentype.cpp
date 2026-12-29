@@ -685,12 +685,11 @@ wxPdfFontDataOpenTypeUnicode::WriteCIDSet(wxOutputStream* setData,
   wxUnusedVar(usedGlyphs);
   wxUnusedVar(subsetGlyphs);
 
-  size_t gCount = m_gn->size();
-  size_t gExtra = (gCount % 8) ? 1 : 0;
-  size_t gBytes = gCount / 8 + gExtra;
-  unsigned char* cidSet = new unsigned char[8192];
+  // One bit for each of the 65536 possible CIDs
+  const size_t cidSetSize = 8192;
+  unsigned char* cidSet = new unsigned char[cidSetSize];
   size_t j;
-  for (j = 0; j < gBytes; j++)
+  for (j = 0; j < cidSetSize; j++)
   {
     cidSet[j] = 0x00;
   }
@@ -716,7 +715,7 @@ wxPdfFontDataOpenTypeUnicode::WriteCIDSet(wxOutputStream* setData,
   }
 
   wxZlibOutputStream zCIDSet(*setData);
-  zCIDSet.Write(cidSet, 8192);
+  zCIDSet.Write(cidSet, cidSetSize);
   zCIDSet.Close();
 
   delete[] cidSet;
