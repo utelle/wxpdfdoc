@@ -68,67 +68,11 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(wxWidgets)
 
 # ---------------------------------------------------------------------------
-# Bundled brotli + woff2
-# ---------------------------------------------------------------------------
-set(WOFF2_DIR ${WXPDFDOC_ROOT}/thirdparty/woff2)
-
-add_library(wxpdfdoc_woff2 STATIC
-    ${WOFF2_DIR}/brotli/common/constants.c
-    ${WOFF2_DIR}/brotli/common/context.c
-    ${WOFF2_DIR}/brotli/common/dictionary.c
-    ${WOFF2_DIR}/brotli/common/platform.c
-    ${WOFF2_DIR}/brotli/common/shared_dictionary.c
-    ${WOFF2_DIR}/brotli/common/transform.c
-    ${WOFF2_DIR}/brotli/dec/bit_reader.c
-    ${WOFF2_DIR}/brotli/dec/decode.c
-    ${WOFF2_DIR}/brotli/dec/huffman.c
-    ${WOFF2_DIR}/brotli/dec/state.c
-    ${WOFF2_DIR}/src/table_tags.cc
-    ${WOFF2_DIR}/src/variable_length.cc
-    ${WOFF2_DIR}/src/woff2_common.cc
-    ${WOFF2_DIR}/src/woff2_dec.cc
-    ${WOFF2_DIR}/src/woff2_out.cc
-)
-target_include_directories(wxpdfdoc_woff2 PUBLIC
-    ${WOFF2_DIR}/include
-    ${WOFF2_DIR}/src
-    ${WOFF2_DIR}/brotli/include
-)
-
-# ---------------------------------------------------------------------------
-# Bundled zint
-# ---------------------------------------------------------------------------
-set(ZINT_DIR ${WXPDFDOC_ROOT}/thirdparty/zint/backend)
-file(GLOB ZINT_SRCS CONFIGURE_DEPENDS ${ZINT_DIR}/*.c)
-
-add_library(wxpdfdoc_zint STATIC ${ZINT_SRCS})
-target_compile_definitions(wxpdfdoc_zint PRIVATE ZINT_NO_PNG _LIB)
-target_include_directories(wxpdfdoc_zint PUBLIC ${ZINT_DIR} ${ZINT_DIR}/fonts)
-
-# ---------------------------------------------------------------------------
 # wxPDFDocument library
 # ---------------------------------------------------------------------------
-# Gather all *.cpp files from "src/" and its "crypto/" and "woff/" subdirs.
-file(GLOB WXPDFDOC_SRCS CONFIGURE_DEPENDS
-    ${WXPDFDOC_ROOT}/src/*.cpp
-    ${WXPDFDOC_ROOT}/src/crypto/*.cpp
-    ${WXPDFDOC_ROOT}/src/woff/*.cpp
-)
-
-add_library(wxpdfdoc STATIC ${WXPDFDOC_SRCS})
-target_include_directories(wxpdfdoc PUBLIC ${WXPDFDOC_ROOT}/include)
-target_compile_definitions(wxpdfdoc PUBLIC WXUSINGLIB_PDFDOC)
-target_link_libraries(wxpdfdoc
-    PUBLIC  wx::core wx::base wx::xml
-    PRIVATE wxpdfdoc_woff2 wxpdfdoc_zint
-)
+add_subdirectory(${WXPDFDOC_ROOT} wxpdfdoc)
 
 if(MSVC)
-    target_compile_definitions(wxpdfdoc PRIVATE
-        _CRT_SECURE_NO_WARNINGS
-        _CRT_SECURE_NO_DEPRECATE
-        _CRT_NONSTDC_NO_DEPRECATE
-    )
     add_compile_options(/utf-8)
 endif()
 
