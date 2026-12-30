@@ -71,6 +71,7 @@ class WXDLLIMPEXP_FWD_PDFDOC wxPdfPattern;
 class WXDLLIMPEXP_FWD_PDFDOC wxPdfCellContext;
 class WXDLLIMPEXP_FWD_PDFDOC wxPdfTable;
 class WXDLLIMPEXP_FWD_PDFDOC wxPdfIndirectObject;
+class WXDLLIMPEXP_FWD_PDFDOC wxPdfAnnotation;
 class WXDLLIMPEXP_FWD_PDFDOC wxPdfAnnotationWidget;
 class WXDLLIMPEXP_FWD_PDFDOC wxPdfTemplate;
 class WXDLLIMPEXP_FWD_PDFDOC wxPdfParser;
@@ -2944,6 +2945,28 @@ public:
   */
   virtual void Annotate(double x, double y, const wxString& text);
 
+  /// Adds a text annotation to a rectangular area
+  /**
+  * In contrast to an annotation without an area no symbol is shown. The area itself is not
+  * drawn either, so that the text on it stays readable. Viewers show the annotation text
+  * for the area, usually if the mouse pointer is over it.
+  * \param x abscissa of the upper-left corner of the rectangle
+  * \param y ordinate of the upper-left corner of the rectangle
+  * \param w width of the rectangle
+  * \param h height of the rectangle
+  * \param text annotation text
+  * \par Example
+  * \code
+  * pdf.AddPage();
+  * pdf.SetFont(wxS("Helvetica"), wxS(""), 12);
+  * double x = pdf.GetX();
+  * double y = pdf.GetY();
+  * pdf.Cell(40, 6, wxS("Paragraph 1"));
+  * pdf.Annotate(x, y, 40, 6, wxS("Note about paragraph 1"));
+  * \endcode
+  */
+  virtual void Annotate(double x, double y, double w, double h, const wxString& text);
+
   /// Appends Javascript
   /**
   * Allows to append Javascript code to a Javascript object at the document level.
@@ -3663,6 +3686,9 @@ protected:
 
   /// Add header
   virtual void PutHeader();
+
+  /// Add an annotation to the current page
+  void AddAnnotation(wxPdfAnnotation* annotation);
 
   /// Add pages.
   virtual void PutPages();

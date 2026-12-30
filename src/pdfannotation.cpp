@@ -90,7 +90,12 @@ wxPdfPageLink::~wxPdfPageLink()
 // ----------------------------------------------------------------------------
 
 wxPdfAnnotation::wxPdfAnnotation(double x, double y, const wxString& text)
-  : m_x(x), m_y(y), m_text(text)
+  : m_x(x), m_y(y), m_w(0), m_h(0), m_text(text)
+{
+}
+
+wxPdfAnnotation::wxPdfAnnotation(double x, double y, double w, double h, const wxString& text)
+  : m_x(x), m_y(y), m_w(w), m_h(h), m_text(text)
 {
 }
 
@@ -98,6 +103,8 @@ wxPdfAnnotation::wxPdfAnnotation(const wxPdfAnnotation& annotation)
 {
   m_x    = annotation.GetX();
   m_y    = annotation.GetY();
+  m_w    = annotation.GetWidth();
+  m_h    = annotation.GetHeight();
   m_text = annotation.GetText();
 }
 
@@ -216,9 +223,21 @@ wxPdfDocument::Bookmark(const wxString& txt, int level, double y)
 void
 wxPdfDocument::Annotate(double x, double y, const wxString& text)
 {
-  wxArrayPtrVoid* annotationArray = NULL;
   double yPos = (m_yAxisOriginTop) ? m_h - y : y;
-  wxPdfAnnotation* annotation = new wxPdfAnnotation(x*m_k, yPos*m_k, text);
+  AddAnnotation(new wxPdfAnnotation(x*m_k, yPos*m_k, text));
+}
+
+void
+wxPdfDocument::Annotate(double x, double y, double w, double h, const wxString& text)
+{
+  double yPos = (m_yAxisOriginTop) ? m_h - y : y;
+  AddAnnotation(new wxPdfAnnotation(x*m_k, yPos*m_k, w*m_k, h*m_k, text));
+}
+
+void
+wxPdfDocument::AddAnnotation(wxPdfAnnotation* annotation)
+{
+  wxArrayPtrVoid* annotationArray = NULL;
   wxPdfAnnotationsMap::iterator pageAnnots = (*m_annotations).find(m_page);
   if (pageAnnots != (*m_annotations).end())
   {

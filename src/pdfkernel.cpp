@@ -881,6 +881,30 @@ wxPdfDocument::PutPages()
   int nb = m_page;
   int n;
   int nbannot = 0;
+
+  // Annotations of areas share an appearance which draws nothing,
+  // otherwise viewers would draw a rectangle
+  int emptyAppearance = 0;
+  wxPdfAnnotationsMap::iterator annots;
+  for (annots = m_annotations->begin(); annots != m_annotations->end() && emptyAppearance == 0; ++annots)
+  {
+    unsigned int k;
+    for (k = 0; k < annots->second->GetCount() && emptyAppearance == 0; k++)
+    {
+      if (((wxPdfAnnotation*) (*annots->second)[k])->HasArea())
+      {
+        wxMemoryOutputStream appearance;
+        appearance.Write("q Q", 3);
+        NewObj();
+        emptyAppearance = m_n;
+        OutAscii(wxString::Format(wxS("<</Type /XObject /Subtype /Form /BBox [0 0 1 1] /Resources <<>> /Length %lu>>"),
+                                  (unsigned long) CalculateStreamLength(appearance.TellO())));
+        PutStream(appearance);
+        Out("endobj");
+      }
+    }
+  }
+  wxDateTime annotationDate = m_creationDateSet ? m_creationDate : wxDateTime::Now();
   int firstTextAnnotation = m_n;
 
   //Text annotations
@@ -900,13 +924,24 @@ wxPdfDocument::PutPages()
         NewObj();
         double x = annotation->GetX();
         double y = annotation->GetY();
-        Out("<</Type /Annot /Subtype /Text /Rect [", false);
+        Out(annotation->HasArea() ? "<</Type /Annot /Subtype /Square /Rect [" : "<</Type /Annot /Subtype /Text /Rect [", false);
         wxString rect = wxPdfUtility::Double2String(x,2) + wxString(wxS(" ")) +
-                        wxPdfUtility::Double2String(y,2) + wxString(wxS(" ")) +
-                        wxPdfUtility::Double2String(x,2) + wxString(wxS(" ")) +
+                        wxPdfUtility::Double2String(y-annotation->GetHeight(),2) + wxString(wxS(" ")) +
+                        wxPdfUtility::Double2String(x+annotation->GetWidth(),2) + wxString(wxS(" ")) +
                         wxPdfUtility::Double2String(y,2);
         OutAscii(rect,false);
-        Out("] /Contents ", false);
+        Out("]", false);
+        if (annotation->HasArea())
+        {
+          OutAscii(wxString::Format(wxS(" /F 4 /AP <</N %d 0 R>> /M "), emptyAppearance), false);
+          OutRawTextstring(annotationDate.Format(wxS("D:%Y%m%d%H%M%SZ"), wxDateTime::UTC), false);
+        }
+        else if (m_isPdfA1)
+        {
+          // PDF/A requires the print flag
+          Out(" /F 4", false);
+        }
+        Out(" /Contents ", false);
         OutTextstring(annotation->GetText(), false);
         Out(">>");
         Out("endobj");
@@ -970,6 +1005,11 @@ wxPdfDocument::PutPages()
         Out("<</Type /Annot /Subtype /Link /Rect [",false);
         OutAscii(rect,false);
         Out("] /Border [0 0 0] ",false);
+        if (m_isPdfA1)
+        {
+          // PDF/A requires the print flag
+          Out("/F 4 ",false);
+        }
         if (!pl->IsLinkRef())
         {
           Out("/A <</S /URI /URI ",false);

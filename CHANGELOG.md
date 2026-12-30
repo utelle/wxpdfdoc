@@ -10,10 +10,12 @@ and from version 0.9.0 onwards this project adheres to [Semantic Versioning](htt
 ### Added
 
 - Added `CMakeLists.txt` for the library, so that other CMake projects can embed it via `add_subdirectory()` or `FetchContent` and link the target `wxpdfdoc::wxpdfdoc`
+- Added method `wxPdfDocument::Annotate()` for a rectangular area, whose annotation is shown without a symbol that would cover the text around it
 
 ### Fixed
 
 - Fixed embedding of fonts of TrueType collections (`.ttc`): always the first font of the collection was embedded
+- Fixed PDF/A-1 conformance of documents with links or text annotations, which lacked the print flag
 - Fixed CMake build of the samples, which failed to link since the update of the bundled _Brotli_ library to version 1.2.1
 
 ## [1.5.1] - 2026-12-28
