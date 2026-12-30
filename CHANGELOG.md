@@ -10,6 +10,7 @@ and from version 0.9.0 onwards this project adheres to [Semantic Versioning](htt
 ### Added
 
 - Added `CMakeLists.txt` for the library, so that other CMake projects can embed it via `add_subdirectory()` or `FetchContent` and link the target `wxpdfdoc::wxpdfdoc`
+- Added method `wxPdfDocument::Annotate()` for a rectangular area, whose annotation is shown without a symbol that would cover the text around it
 
 ### Fixed
 

@@ -54,6 +54,11 @@ bookmark(bool testMode)
   pdf.Cell(0,6,wxS("Paragraph 3"));
   pdf.Annotate(60,40,wxS("First annotation on second page"));
   pdf.Annotate(90,40,wxS("Second annotation on second page"));
+  pdf.Ln(50);
+  double x = pdf.GetX();
+  double y = pdf.GetY();
+  pdf.Cell(40,6,wxS("Paragraph 4"));
+  pdf.Annotate(x,y,40,6,wxS("Annotation of the area of paragraph 4"));
   pdf.SaveAsFile(wxS("bookmark.pdf"));
   return 0;
 }
