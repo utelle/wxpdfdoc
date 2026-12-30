@@ -974,7 +974,7 @@ wxPdfFontDataTrueTypeUnicode::WriteFontData(wxOutputStream* fontData, wxPdfSorte
       }
 
       // Assemble subset
-      wxPdfFontSubsetTrueType subset(fontFullPath, 0, isMacCoreText);
+      wxPdfFontSubsetTrueType subset(fontFullPath, m_fontIndex, isMacCoreText);
 #if defined(__WXMAC__)
 #if wxPDFMACOSX_HAS_CORE_TEXT
       if (m_font.IsOk())
