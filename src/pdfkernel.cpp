@@ -906,7 +906,13 @@ wxPdfDocument::PutPages()
                         wxPdfUtility::Double2String(x,2) + wxString(wxS(" ")) +
                         wxPdfUtility::Double2String(y,2);
         OutAscii(rect,false);
-        Out("] /Contents ", false);
+        Out("]", false);
+        if (m_isPdfA1)
+        {
+          // PDF/A requires the print flag
+          Out(" /F 4", false);
+        }
+        Out(" /Contents ", false);
         OutTextstring(annotation->GetText(), false);
         Out(">>");
         Out("endobj");
@@ -970,6 +976,11 @@ wxPdfDocument::PutPages()
         Out("<</Type /Annot /Subtype /Link /Rect [",false);
         OutAscii(rect,false);
         Out("] /Border [0 0 0] ",false);
+        if (m_isPdfA1)
+        {
+          // PDF/A requires the print flag
+          Out("/F 4 ",false);
+        }
         if (!pl->IsLinkRef())
         {
           Out("/A <</S /URI /URI ",false);
