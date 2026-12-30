@@ -71,7 +71,7 @@ wxPdfFontSubsetTrueType::CreateSubset(wxInputStream* inFont, wxPdfSortedArrayInt
   {
     SkipBytes(4);
     int dirCount = ReadInt();
-    if (m_fontIndex < dirCount)
+    if (m_fontIndex < 0 || m_fontIndex >= dirCount)
     {
       m_fontIndex = 0;
     }
