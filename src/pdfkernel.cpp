@@ -936,6 +936,11 @@ wxPdfDocument::PutPages()
           OutAscii(wxString::Format(wxS(" /F 4 /AP <</N %d 0 R>> /M "), emptyAppearance), false);
           OutRawTextstring(annotationDate.Format(wxS("D:%Y%m%d%H%M%SZ"), wxDateTime::UTC), false);
         }
+        else if (m_isPdfA1)
+        {
+          // PDF/A requires the print flag
+          Out(" /F 4", false);
+        }
         Out(" /Contents ", false);
         OutTextstring(annotation->GetText(), false);
         Out(">>");
@@ -1000,6 +1005,11 @@ wxPdfDocument::PutPages()
         Out("<</Type /Annot /Subtype /Link /Rect [",false);
         OutAscii(rect,false);
         Out("] /Border [0 0 0] ",false);
+        if (m_isPdfA1)
+        {
+          // PDF/A requires the print flag
+          Out("/F 4 ",false);
+        }
         if (!pl->IsLinkRef())
         {
           Out("/A <</S /URI /URI ",false);

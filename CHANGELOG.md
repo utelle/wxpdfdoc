@@ -14,6 +14,7 @@ and from version 0.9.0 onwards this project adheres to [Semantic Versioning](htt
 
 ### Fixed
 
+- Fixed PDF/A-1 conformance of documents with links or text annotations, which lacked the print flag
 - Fixed CMake build of the samples, which failed to link since the update of the bundled _Brotli_ library to version 1.2.1
 
 ## [1.5.1] - 2026-12-28
