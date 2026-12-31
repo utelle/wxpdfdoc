@@ -17,6 +17,8 @@ and from version 0.9.0 onwards this project adheres to [Semantic Versioning](htt
 - Fixed embedding of fonts of TrueType collections (`.ttc`): always the first font of the collection was embedded
 - Fixed PDF/A-1 conformance of documents with links or text annotations, which lacked the print flag
 - Fixed CMake build of the samples, which failed to link since the update of the bundled _Brotli_ library to version 1.2.1
+- Fixed embedding of fonts of TrueType collections (`.ttc`) without subsetting: the entire collection was embedded, which PDF does not allow
+- Fixed crash on embedding OpenType fonts with CFF outlines without subsetting
 
 ## [1.5.1] - 2026-12-28
 

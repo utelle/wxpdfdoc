@@ -421,7 +421,27 @@ wxPdfFontDataTrueType::WriteFontData(wxOutputStream* fontData, wxPdfSortedArrayI
     }
     else
     {
-      if (!compressed)
+      if (!compressed && wxPdfFontSubsetTrueType::IsFontCollection(fontStream))
+      {
+        // Font collections can't be embedded, extract the font
+        wxPdfFontSubsetTrueType collection(fileName.GetFullPath(), m_fontIndex);
+        wxMemoryOutputStream* extractedStream = collection.ExtractFont(fontStream);
+        if (extractedStream != NULL)
+        {
+          wxZlibOutputStream zFontData(*fontData);
+          wxMemoryInputStream tmp(*extractedStream);
+          fontSize1 = tmp.GetSize();
+          zFontData.Write(tmp);
+          zFontData.Close();
+          delete extractedStream;
+        }
+        else
+        {
+          wxLogError(wxString(wxS("WriteFontData: ")) +
+                     wxString::Format(_("Font '%s' could not be extracted from the font collection."), m_name.c_str()));
+        }
+      }
+      else if (!compressed)
       {
         fontSize1 = fontStream->GetSize();
         wxZlibOutputStream zFontData(*fontData);
@@ -1007,7 +1027,27 @@ wxPdfFontDataTrueTypeUnicode::WriteFontData(wxOutputStream* fontData, wxPdfSorte
     }
     else
     {
-      if (!compressed)
+      if (!compressed && wxPdfFontSubsetTrueType::IsFontCollection(fontStream))
+      {
+        // Font collections can't be embedded, extract the font
+        wxPdfFontSubsetTrueType collection(fontFullPath, m_fontIndex);
+        wxMemoryOutputStream* extractedStream = collection.ExtractFont(fontStream);
+        if (extractedStream != NULL)
+        {
+          wxZlibOutputStream zFontData(*fontData);
+          wxMemoryInputStream tmp(*extractedStream);
+          fontSize1 = tmp.GetSize();
+          zFontData.Write(tmp);
+          zFontData.Close();
+          delete extractedStream;
+        }
+        else
+        {
+          wxLogError(wxString(wxS("WriteFontData: ")) +
+                     wxString::Format(_("Font '%s' could not be extracted from the font collection."), m_name.c_str()));
+        }
+      }
+      else if (!compressed)
       {
         fontSize1 = fontStream->GetSize();
         wxZlibOutputStream zFontData(*fontData);

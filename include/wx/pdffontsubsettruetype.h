@@ -43,6 +43,23 @@ public:
   wxMemoryOutputStream* CreateSubset(wxInputStream* inFont,
                                      wxPdfSortedArrayInt* glyphsUsed,
                                      bool includeCmap = false);
+
+  /// Extract a font from a font collection
+  /**
+  * The complete font with the font index given in the constructor is extracted.
+  * PDF doesn't allow to embed font collections.
+  * \param inFont stream containing the font collection
+  * \return the stream containing the font, or NULL on error
+  */
+  wxMemoryOutputStream* ExtractFont(wxInputStream* inFont);
+
+  /// Check whether a stream contains a font collection
+  /**
+  * \param inFont stream containing the font data; its position is set to the beginning
+  * \return TRUE if the stream contains a font collection, FALSE otherwise
+  */
+  static bool IsFontCollection(wxInputStream* inFont);
+
 #if defined(__WXMAC__)
 #if wxPDFMACOSX_HAS_CORE_TEXT
   /// Set Mac Core Text font reference
@@ -51,6 +68,9 @@ public:
 #endif
 
 protected:
+  /// Determine the offset of the table directory
+  void LocateTableDirectory();
+
   /// Read 'loca' table
   bool ReadLocaTable();
 
@@ -65,6 +85,9 @@ protected:
 
   /// Write the subset of the font
   void WriteSubsetFont();
+
+  /// Copy a table of the font to the default output stream
+  void CopyTable(const wxString& name);
 
   /// Write a short integer to the default output stream
   void WriteShort(int n);

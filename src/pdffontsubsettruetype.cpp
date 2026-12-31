@@ -22,6 +22,8 @@
 
 // includes
 
+#include <string.h>
+
 #include "wx/pdfarraytypes.h"
 #include "wx/pdffontsubsettruetype.h"
 
@@ -34,6 +36,12 @@ wxPdfFontSubsetTrueType::wxPdfFontSubsetTrueType(const wxString& fileName,
   m_fontIndex = fontIndex;
   m_includeCmap = false;
   m_isMacCoreText = isMacCoreText;
+  m_outFont = NULL;
+  m_usedGlyphs = NULL;
+  m_locaTable = NULL;
+  m_newLocaTable = NULL;
+  m_newLocaTableStream = NULL;
+  m_newGlyfTable = NULL;
 }
 
 wxPdfFontSubsetTrueType::~wxPdfFontSubsetTrueType()
@@ -64,6 +72,25 @@ wxPdfFontSubsetTrueType::CreateSubset(wxInputStream* inFont, wxPdfSortedArrayInt
   m_includeCmap = includeCmap;
   m_outFont = NULL;
 
+  LocateTableDirectory();
+
+  if (ReadTableDirectory())
+  {
+    if (ReadLocaTable())
+    {
+      if (CheckGlyphs())
+      {
+        CreateNewTables();
+        WriteSubsetFont();
+      }
+    }
+  }
+  return m_outFont;
+}
+
+void
+wxPdfFontSubsetTrueType::LocateTableDirectory()
+{
   m_inFont->SeekI(0);
   m_directoryOffset = 0;
   wxString mainTag = ReadString(4);
@@ -78,17 +105,85 @@ wxPdfFontSubsetTrueType::CreateSubset(wxInputStream* inFont, wxPdfSortedArrayInt
     SkipBytes(m_fontIndex * 4);
     m_directoryOffset = ReadInt();
   }
+}
 
-  if (ReadTableDirectory())
+bool
+wxPdfFontSubsetTrueType::IsFontCollection(wxInputStream* inFont)
+{
+  char tag[4] = { 0, 0, 0, 0 };
+  inFont->SeekI(0);
+  inFont->Read(tag, 4);
+  inFont->SeekI(0);
+  return memcmp(tag, "ttcf", 4) == 0;
+}
+
+wxMemoryOutputStream*
+wxPdfFontSubsetTrueType::ExtractFont(wxInputStream* inFont)
+{
+  m_inFont = inFont;
+  m_outFont = NULL;
+
+  LocateTableDirectory();
+  if (!ReadTableDirectory())
   {
-    if (ReadLocaTable())
+    return NULL;
+  }
+
+  // The table directory has to be sorted by tag. The signature is left out,
+  // because it isn't valid for the extracted font.
+  wxArrayString tableNames;
+  double totalLength = 0;
+  bool ok = true;
+  const double fontSize = (double) m_inFont->GetLength();
+  wxPdfTableDirectory::iterator entry;
+  for (entry = m_tableDirectory->begin(); entry != m_tableDirectory->end(); ++entry)
+  {
+    const wxPdfTableDirectoryEntry* tableLocation = entry->second;
+    if (entry->first != wxS("DSIG"))
     {
-      if (CheckGlyphs())
-      {
-        CreateNewTables();
-        WriteSubsetFont();
-      }
+      tableNames.Add(entry->first);
+      totalLength += tableLocation->m_length;
+      ok = ok && tableLocation->m_offset >= 0 && tableLocation->m_length >= 0 &&
+           (double) tableLocation->m_offset + tableLocation->m_length <= fontSize;
     }
+  }
+  const int tableCount = (int) tableNames.GetCount();
+  if (!ok || tableCount == 0 || totalLength > fontSize)
+  {
+    wxLogError(wxString(wxS("wxPdfFontSubsetTrueType::ExtractFont: ")) +
+               wxString::Format(_("Invalid table directory in '%s'."), m_fileName.c_str()));
+    return NULL;
+  }
+  tableNames.Sort();
+
+  // Write header and table directory
+  int selector = 0;
+  while ((2 << selector) <= tableCount)
+  {
+    ++selector;
+  }
+  m_outFont = new wxMemoryOutputStream();
+  WriteInt(0x00010000);
+  WriteShort(tableCount);
+  WriteShort((1 << selector) * 16);
+  WriteShort(selector);
+  WriteShort((tableCount - (1 << selector)) * 16);
+  int tableOffset = 16 * tableCount + 12;
+  int k;
+  for (k = 0; k < tableCount; ++k)
+  {
+    const wxPdfTableDirectoryEntry* tableLocation = (*m_tableDirectory)[tableNames[k]];
+    WriteString(tableNames[k]);
+    WriteInt(tableLocation->m_checksum);
+    WriteInt(tableOffset);
+    WriteInt(tableLocation->m_length);
+    tableOffset += (tableLocation->m_length + 3) & (~3);
+  }
+
+  // Copy tables
+  for (k = 0; k < tableCount; ++k)
+  {
+    CopyTable(tableNames[k]);
   }
   return m_outFont;
 }
@@ -444,32 +539,39 @@ wxPdfFontSubsetTrueType::WriteSubsetFont()
       }
       else
       {
-        char buffer[1024];
-        LockTable(name);
-        m_inFont->SeekI(tableLocation->m_offset);
-        tableLength = tableLocation->m_length;
-        int bufferLength;
-        while (tableLength > 0)
-        {
-          bufferLength = (tableLength > 1024) ? 1024 : tableLength;
-          m_inFont->Read(buffer, bufferLength);
-          m_outFont->Write(buffer, bufferLength);
-          tableLength -= bufferLength;
-        }
-        int paddingLength = ((tableLocation->m_length + 3) & (~3)) - tableLocation->m_length;
-        if (paddingLength > 0)
-        {
-          int pad;
-          for (pad = 0; pad < paddingLength; pad++)
-          {
-            buffer[pad] = 0;
-          }
-          m_outFont->Write(buffer, paddingLength);
-        }
-        ReleaseTable();
+        CopyTable(name);
       }
     }
   }
+}
+
+void
+wxPdfFontSubsetTrueType::CopyTable(const wxString& name)
+{
+  const wxPdfTableDirectoryEntry* tableLocation = (*m_tableDirectory)[name];
+  char buffer[1024];
+  LockTable(name);
+  m_inFont->SeekI(tableLocation->m_offset);
+  int tableLength = tableLocation->m_length;
+  int bufferLength;
+  while (tableLength > 0)
+  {
+    bufferLength = (tableLength > 1024) ? 1024 : tableLength;
+    m_inFont->Read(buffer, bufferLength);
+    m_outFont->Write(buffer, bufferLength);
+    tableLength -= bufferLength;
+  }
+  int paddingLength = ((tableLocation->m_length + 3) & (~3)) - tableLocation->m_length;
+  if (paddingLength > 0)
+  {
+    int pad;
+    for (pad = 0; pad < paddingLength; pad++)
+    {
+      buffer[pad] = 0;
+    }
+    m_outFont->Write(buffer, paddingLength);
+  }
+  ReleaseTable();
 }
 
 void

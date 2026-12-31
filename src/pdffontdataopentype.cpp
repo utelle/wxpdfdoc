@@ -426,7 +426,7 @@ wxPdfFontDataOpenTypeUnicode::GetWidthsAsString(bool subset, wxPdfSortedArrayInt
     if (glyph != 0 && (!subset || !usedGlyphs ||
                        (subset && SubsetSupported() && (usedGlyphs->Index(glyph) != wxNOT_FOUND))))
     {
-      if (subset)
+      if (subset && subsetGlyphs)
       {
         glyph = (*subsetGlyphs)[glyph];
       }
