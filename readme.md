@@ -71,7 +71,7 @@ The property file `wx_setup.props` in the `build` subdirectory was adjusted to a
 
 This modification triggers the use of specific library directories for different compiler versions (as it is used by the pre-built wxWidgets libraries). This adds the toolkit version (i.e., 141 for VS 2015, 142 for VS 2019, 143 for VS 2022) to the library path name.
 
-For wxWidgets releases prior to version 3.1.3 this mode is not yet supported for VS 2019; for wxWidgets version 3.0.4 and below this affects also VS 2017. For those wxWidgets releases the wrong toolkit version is selected.
+The minimum required wxWidgets version is 3.2.0 since wxPdfDocument 1.5.0.
 
 To get the previous default behaviour (library path names without toolkit version) the 2 parameters _wxCompilerPrefix_ and _wxMsvcVersionAuto_ in file `wx_setup.props` have to be adjusted as follows:
 ```xml

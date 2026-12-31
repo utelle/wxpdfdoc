@@ -144,7 +144,7 @@ AC_LANG(C++)
 
 AC_ARG_VAR(WX_CONFIG, [Path to wx-config script (default: search in PATH).])
 WX_CONFIG_OPTIONS
-WX_CONFIG_CHECK([3.0.0],
+WX_CONFIG_CHECK([3.2.0],
     [],
     [AC_MSG_FAILURE([wxWidgets required but not detected.])],
     [base,core,xml]
@@ -158,7 +158,7 @@ dnl (notice that we can't use "--optional-libs" wx-config option to do it
 dnl all in one check for as long as we support 2.8 in which wx-config
 dnl doesn't have this option yet).
 core_WX_LIBS=$WX_LIBS
-WX_CONFIG_CHECK([3.0.0],
+WX_CONFIG_CHECK([3.2.0],
     [WX_LIBS_PDFGUI_SAMPLES=$WX_LIBS],
     [AC_MSG_WARN([Some wxWidgets libraries not available, PDF GUI samples won't be built])],
     [adv,base,core,html,richtext,xml]
