@@ -505,21 +505,23 @@ wxPdfFontParserTrueType::ReleaseTable()
 int
 wxPdfFontParserTrueType::CalculateChecksum(const char* b, size_t length)
 {
+  // The sum of the table's big-endian 32-bit words modulo 2^32,
+  // as the TrueType specification defines it.
   size_t len = length / 4;
-  int d0 = 0;
-  int d1 = 0;
-  int d2 = 0;
-  int d3 = 0;
+  wxUint32 d0 = 0;
+  wxUint32 d1 = 0;
+  wxUint32 d2 = 0;
+  wxUint32 d3 = 0;
   size_t ptr = 0;
   size_t k;
   for (k = 0; k < len; ++k)
   {
-    d3 += (int)b[ptr++] & 0xff;
-    d2 += (int)b[ptr++] & 0xff;
-    d1 += (int)b[ptr++] & 0xff;
-    d0 += (int)b[ptr++] & 0xff;
+    d3 += (wxUint32)b[ptr++] & 0xff;
+    d2 += (wxUint32)b[ptr++] & 0xff;
+    d1 += (wxUint32)b[ptr++] & 0xff;
+    d0 += (wxUint32)b[ptr++] & 0xff;
   }
-  return d0 + (d1 << 8) + (d2 << 16) + (d3 << 24);
+  return (int) (d0 + (d1 << 8) + (d2 << 16) + (d3 << 24));
 }
 
 int
